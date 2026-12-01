@@ -39,6 +39,8 @@
 - .usdz（Mesh）や SPZ v4（Postshot の新形式）は不可。PCソフトからは .ply で書き出す。
 - 位置合わせは自動（床の高さ → 壁の向き → 間取りの壁と一番重なる位置）。「撮った部屋」を選ぶとその部屋の中だけで合わせる。
 - Scaniverse のスキャンはモヤが出やすい。きれいにするなら、スマホで動画（2〜3分）→ PCの GPU（しまのPCは RTX 3060）で Spirula Studio か RealityScan→Brush → .ply。
+- **作業場所は D ドライブ**（2026/12/1 から。C がいっぱいになったため）。撮った写真は `D:\vr-homes\img\172`・`176`・`ホール_1`、RealityScan の書き出しは `D:\vr-homes\Real\<部屋>`（今は `172` と `ho-ru`）、Brush 本体は `D:\vr-homes\Real\brush-app-x86_64-pc-windows-msvc`、Brush の結果は `D:\vr-homes\Real\out`。`D:\vr-homes` はリポジトリを丸ごとコピーしたものだが、**コードを直すのは C の方だけ**。C には写真や書き出しを置かない（1回の書き出しで数GB〜数十GBになる）。
+- RealityScan → Brush の手順: Align → Export → **Registration → COLMAP**（画像も書き出す。JPG にする。PNG だと1枚60MBになる）→ `<部屋>/images/` と `<部屋>/sparse/0/`（cameras・images・points3D の .txt）ができる → Brush: `brush_app.exe D:\vr-homes\Real\<部屋> --with-viewer --max-splats 2000000 --export-path D:\vr-homes\Real\out --export-name <部屋>_{iter}.ply` → 最後の `_30000.ply` をサイトに入れる。RealityScan の **Model の書き出し（メッシュの .ply）は使えない**。172教室は645枚のうち435枚が位置合わせできた。
 - **RealityScan→Brush の .ply は大きさがメートルでなく、向きも傾いている**（サイトの変換は「1単位=1m・床が水平」のつもり）。2026/11/28 のホール（写真164枚、`img/` はリポジトリに入れない）は、床・天井・壁の面を探して水平にし、ホールの幅 5.12m と天井 3m から 0.36倍してから .spz にした（60万点・9.6MB）。間取りの位置は {x:11.077, y:0, z:-34.942, rotY:0.38, flip:true}。ベンチが東の壁の南側（ベランダの窓の横）に来るのが正しい向き。
 - v48 から、サイトの .ply 変換（`levelSplat`）が同じことを自動でやる：床・天井・壁の面を探して水平にし、間取りの天井の高さ（なければ2.4m）で大きさをそろえる。間引きは「不透明度×見かけの面積」が大きい点から残す（均等に間引くと穴だらけで暗くなる）。
 - ホールのような長方形の部屋は、自動の位置合わせで **180°逆**になることがある。「撮った部屋」を選んで合わせたあと、ベンチや窓の位置で向きを確かめ、違えば「90°回す」を2回。
