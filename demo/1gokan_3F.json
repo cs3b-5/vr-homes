@@ -268,11 +268,11 @@
     },
     {
      "x": 1147.1,
-     "y": 2115.4
+     "y": 2023.4
     },
     {
      "x": 740.1,
-     "y": 2115.4
+     "y": 2023.4
     },
     {
      "x": 740.1,
@@ -287,10 +287,10 @@
     {
      "type": "door",
      "edgeIndex": 5,
-     "offsetAlongWall": 0.75,
+     "offsetAlongWall": 0.72,
      "width": 0.9,
      "height": 2.0,
-     "doorType": "slide"
+     "doorType": "slide_right"
     },
     {
      "type": "window",

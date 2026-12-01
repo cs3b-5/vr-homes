@@ -2212,8 +2212,8 @@ function schoolSplats() {
   const u = f => new URL('demo/' + f, location.href).href;
   return [
     { url: u('1gokan_hall2.spz'), transform: { x: 11.077, y: 0, z: -34.942, rotY: 0.38, scale: 1, flip: true }, ext: '.spz', room: 'ホール' },
-    // 171教室: 黒板が西（ホール側）・窓が南。変換で天井3mにそろえた大きさだと間取りより1.28倍大きかったので 0.78倍。変換が机の天板を床とまちがえたので 0.965m 上げている
-    { url: u('1gokan_171.spz'), transform: { x: 17.346, y: 0.936, z: -37.77, rotY: 143.91, scale: 0.78, flip: true }, ext: '.spz', room: '171教室' }
+    // 171教室: 黒板が西（ホール側）・窓が南。大きさは実測（黒板の壁〜うしろの壁 9.22m）に合わせて 0.631倍。変換が机の天板を床とまちがえたので、本当の床が0になるように上げている
+    { url: u('1gokan_171.spz'), transform: { x: 18.398, y: 0.757, z: -36.804, rotY: 143.82, scale: 0.631, flip: true }, ext: '.spz', room: '171教室' }
   ];
 }
 window.fxSchoolSplats = schoolSplats;
