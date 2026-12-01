@@ -5,7 +5,10 @@ demo/_*
 img/*.jpeg
 img/*.jpg
 img/rsmeta.db
+# 部屋ごとの撮影写真のフォルダ（img/172/ など）
+img/*/
 Real/
+Brush/
 demo/export_*.ply
 *.ply
 # 実写の撮影データ（大きい・人が写っている）。サイトに入れるのは .spz だけ
