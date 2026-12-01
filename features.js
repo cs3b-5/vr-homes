@@ -58,9 +58,9 @@ window.fxCloseModal = closeModal;
 /* ══════════════ 1. VRビューアとの連携（閲覧記録・家具・チェック）══════════════ */
 function viewerWin() { const f = $('vr-viewer-iframe'); return f && f.contentWindow; }
 
-// 古いホールの実写（demo/1gokan_hall.spz）は消したので、それを指している物件は新しい実写（位置合わせ済み）で開く
+// 古いホールの実写（demo/1gokan_hall.spz・1gokan_hall2.spz）は消したので、それを指している物件は新しい実写（位置合わせ済み）で開く
 function fixOldSplat(sp) {
-  if (sp && /(^|\/)demo\/1gokan_hall\.spz(\?|$)/.test(sp.url)) return { url: new URL('demo/1gokan_hall2.spz', location.href).href, transform: { x: 11.077, y: 0, z: -34.942, rotY: 0.38, scale: 1, flip: true }, ext: '.spz' };
+  if (sp && /(^|\/)demo\/1gokan_hall2?\.spz(\?|$)/.test(sp.url)) return { url: new URL('demo/1gokan_hall3.spz', location.href).href, transform: { x: 10.752, y: -0.02, z: -36.446, rotY: -40.06, scale: 1, flip: true }, ext: '.spz' };
   return sp;
 }
 window.fxFixOldSplat = fixOldSplat;
@@ -2211,7 +2211,8 @@ window.fetchAndRenderProps = async function () { const r = await _fetchProps.app
 function schoolSplats() {
   const u = f => new URL('demo/' + f, location.href).href;
   return [
-    { url: u('1gokan_hall2.spz'), transform: { x: 11.077, y: 0, z: -34.942, rotY: 0.38, scale: 1, flip: true }, ext: '.spz', room: 'ホール' },
+    // ホール: 2026/12/1 に撮り直した方（モヤが少ない）。ベランダの窓が南・ベンチが東の壁の南側
+    { url: u('1gokan_hall3.spz'), transform: { x: 10.752, y: -0.02, z: -36.446, rotY: -40.06, scale: 1, flip: true }, ext: '.spz', room: 'ホール' },
     // 171教室: 黒板が西（ホール側）・窓が南。大きさは実測（黒板の壁〜うしろの壁 9.22m）に合わせて 0.631倍。変換が机の天板を床とまちがえたので、本当の床が0になるように上げている
     { url: u('1gokan_171.spz'), transform: { x: 18.398, y: 0.757, z: -36.804, rotY: 143.82, scale: 0.631, flip: true }, ext: '.spz', room: '171教室' }
   ];
