@@ -5,7 +5,7 @@ demo/_*
 img/*.jpeg
 img/*.jpg
 img/rsmeta.db
-# 部屋ごとの撮影写真のフォルダ（img/172/ など）
+# 部屋ごとの撮影写真のフォルダ（img/171/ など）
 img/*/
 Real/
 Brush/

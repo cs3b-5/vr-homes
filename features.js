@@ -2207,7 +2207,17 @@ const _closeVR2 = window.closeVRViewer;
 window.closeVRViewer = function () { heVrOpen = false; const r = _closeVR2.apply(this, arguments); heRun(); return r; };
 const _fetchProps = window.fetchAndRenderProps;
 window.fetchAndRenderProps = async function () { const r = await _fetchProps.apply(this, arguments); heDecide(); return r; };
-// 展示用: 学校のデモ（1号館3階の間取り＋ホールの実写）をログインなしですぐ開く（サーバーを使わないので会場のネットが弱くても開ける）
+// 学校のデモの実写（部屋ごと）。位置は自動の位置合わせで出して、向きを確かめた値
+function schoolSplats() {
+  const u = f => new URL('demo/' + f, location.href).href;
+  return [
+    { url: u('1gokan_hall2.spz'), transform: { x: 11.077, y: 0, z: -34.942, rotY: 0.38, scale: 1, flip: true }, ext: '.spz', room: 'ホール' },
+    // 171教室: 黒板が西（ホール側）・窓が南。変換で天井3mにそろえた大きさだと間取りより1.28倍大きかったので 0.78倍
+    { url: u('1gokan_171.spz'), transform: { x: 17.346, y: -0.029, z: -37.77, rotY: 143.91, scale: 0.78, flip: true }, ext: '.spz', room: '171教室' }
+  ];
+}
+window.fxSchoolSplats = schoolSplats;
+// 展示用: 学校のデモ（1号館3階の間取り＋ホール・171教室の実写）をログインなしですぐ開く（サーバーを使わないので会場のネットが弱くても開ける）
 let schoolPlan = null;
 async function openSchoolDemo() {
   const b = $('he-school'); if (b) b.disabled = true;
@@ -2215,7 +2225,7 @@ async function openSchoolDemo() {
     if (!schoolPlan) schoolPlan = await (await fetch('demo/1gokan_3F.json')).json();
     openVRViewer({
       data: schoolPlan, propName: '名古屋工学院専門学校 1号館3階', propKey: 'sample', lang: fxLang,   // 'sample' = チェックや家具をアカウントに保存しない
-      splat: { url: new URL('demo/1gokan_hall2.spz', location.href).href, transform: { x: 11.077, y: 0, z: -34.942, rotY: 0.38, scale: 1, flip: true }, ext: '.spz', room: 'ホール' },
+      splats: schoolSplats(),   // 今いる部屋の実写が出る
       furnStore: 'session', geo: { lat: 35.1283, lng: 136.9087 }
     });
   } catch (e) { toast('デモを開けませんでした: ' + e.message, 'error'); }
@@ -3639,7 +3649,7 @@ window.doLogout = function () {
 
 /* ══════════════ 学校のデモ（1号館3階）をワンクリックで入れる ══════════════
    管理者でログインして ?demo=school を開くと、物件の追加フォームに
-   間取り・ホールの実写(位置合わせ済み)・名前などが入った状態になる。あとは「登録する」を押すだけ。 */
+   間取り・ホールと171教室の実写(位置合わせ済み)・名前などが入った状態になる。あとは「登録する」を押すだけ。 */
 window.fxDemoSchool = async function () {
   if (!currentUser || !isAdmin()) { toast('管理者でログインすると、学校のデモを入れられます', 'warn', 5000); return false; }
   let plan;
@@ -3657,14 +3667,14 @@ window.fxDemoSchool = async function () {
     set('af-address', '愛知県名古屋市熱田区神宮4-7-21'); set('af-area', '名古屋市熱田区');
     set('af-rent', '50000'); set('af-mgmt', '0'); set('af-deposit', '0'); set('af-key', '0');
     set('af-floor-no', '3'); set('af-floors', '7');
-    set('af-desc', '卒業研究のデモ用です。名古屋工学院専門学校 1号館3階の避難経路図から間取りを作りました（教室の実測 9.22m を基準に縮尺を合わせています）。ホールは実写の3Dスキャンでも見られます。');
+    set('af-desc', '卒業研究のデモ用です。名古屋工学院専門学校 1号館3階の避難経路図から間取りを作りました（171教室の実測 9.22m を基準に縮尺を合わせています）。ホールと171教室は実写の3Dスキャンでも見られます。');
     const st = $('af-structure'); if (st) st.value = 'RC';
     const ty = $('af-type'); if (ty) for (let i = 0; i < ty.options.length; i++) if (ty.options[i].text === '店舗・事務所') ty.selectedIndex = i;
     fxForm.status = 'hidden'; const ss = $('af-status'); if (ss) ss.value = 'hidden';   // 非公開(自分とグループだけ)
     window.editedFloorplanData = plan; window.editedFloorplanThumb = null;
     if (typeof window._applyFloorplanThumbnail === 'function') window._applyFloorplanThumbnail();
-    // ホールの実写。位置は自動の位置合わせで出した値(「位置合わせ」で直せる)
-    window.editedSplat = { url: new URL('demo/1gokan_hall2.spz', location.href).href, transform: { x: 11.077, y: 0, z: -34.942, rotY: 0.38, scale: 1, flip: true }, room: 'ホール' };
+    // ホールと171教室の実写。位置は自動の位置合わせで出した値(「位置合わせ」で直せる)
+    window.editedSplats = schoolSplats().map(s => ({ url: s.url, transform: s.transform, room: s.room }));
     if (typeof _renderSplatStatus === 'function') _renderSplatStatus();
     const adv = document.querySelector('.fx-af-adv'); if (adv) adv.open = true;
     afShowAll(true);

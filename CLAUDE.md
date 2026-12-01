@@ -14,7 +14,7 @@
 - GitHub: `cs3b-5/vr-homes`（**公開リポジトリ**。秘密は入れない）
 - 公開サイト: https://cs3b-5.github.io/vr-homes/ （main から GitHub Pages で自動公開）
 - 進め方: ブランチを作る → PR → main にマージ（しまの了承済み）。
-- **サイトのファイルを変えたら `sw.js` の `CACHE_NAME` の数字を1つ上げる**（今は `vr-homes-v52`）。上げないと古い画面が出る。
+- **サイトのファイルを変えたら `sw.js` の `CACHE_NAME` の数字を1つ上げる**（今は `vr-homes-v53`）。上げないと古い画面が出る。
 - Lambda（`lambda_function.py`, Python）は **このリポジトリに入っていない**。最新版は AWS のコンソールにある。学校のAWSルートアカウントしかない。
 - Lambda を直すとき: しまが `AWSCode/` にコードを置く（`.gitignore` 済み）→ Claude が直したファイルを作る → しまがコンソールに貼って Deploy。アクセスキーは絶対にコードに書かない。
 
@@ -28,7 +28,7 @@
 | `vr-viewer.html` | VRビューア（Babylon.js 9.29）。最初に見えるボタンは 模型・測る・家具・日当たり（＋上の「間取りで見る／実写」）。地図・ツアー・チェック・360° は「もっと見る」の中。実写・位置合わせ・スマホVR・WebXR |
 | `floor-editor.html` | 間取りエディタ（間取り図の画像から自動で作る、OCRは tesseract.js） |
 | `mascot.js` | キャラ「やどかりん」の SVG |
-| `demo/` | 学校のデモ（1号館3階の間取り `1gokan_3F.json`、ホールの実写 `1gokan_hall2.spz`。古い `1gokan_hall.spz` は消した。まだ古い方を指す物件は `features.js` の `fixOldSplat` で新しい方と正しい位置に切り替わる） |
+| `demo/` | 学校のデモ（1号館3階の間取り `1gokan_3F.json`、ホールの実写 `1gokan_hall2.spz`、171教室の実写 `1gokan_171.spz`。部屋ごとの実写と位置は `features.js` の `schoolSplats()`。古い `1gokan_hall.spz` は消した。まだ古い方を指す物件は `features.js` の `fixOldSplat` で新しい方と正しい位置に切り替わる） |
 | `poster/` | 卒研ポスター（A1）。下に説明 |
 | `docs/` | 発表・展示の資料（`アンケート案.md`・`実機チェック表.md`・`技術の説明.md`） |
 
@@ -39,8 +39,10 @@
 - .usdz（Mesh）や SPZ v4（Postshot の新形式）は不可。PCソフトからは .ply で書き出す。
 - 位置合わせは自動（床の高さ → 壁の向き → 間取りの壁と一番重なる位置）。「撮った部屋」を選ぶとその部屋の中だけで合わせる。
 - Scaniverse のスキャンはモヤが出やすい。きれいにするなら、スマホで動画（2〜3分）→ PCの GPU（しまのPCは RTX 3060）で Spirula Studio か RealityScan→Brush → .ply。
-- **作業場所は D ドライブ**（2026/12/1 から。C がいっぱいになったため）。撮った写真は `D:\vr-homes\img\172`・`176`・`ホール_1`、RealityScan の書き出しは `D:\vr-homes\Real\<部屋>`（今は `172` と `ho-ru`）、Brush 本体は `D:\vr-homes\Real\brush-app-x86_64-pc-windows-msvc`、Brush の結果は `D:\vr-homes\Real\out`。**リポジトリの本体も `D:\vr-homes`**（コードもここで直す）。前の `C:\Users\pomap\vr-homes` はもう使わない。C には写真や書き出しを置かない（1回の書き出しで数GB〜数十GBになる）。
-- RealityScan → Brush の手順: Align → Export → **Registration → COLMAP**（画像も書き出す。JPG にする。PNG だと1枚60MBになる）→ `<部屋>/images/` と `<部屋>/sparse/0/`（cameras・images・points3D の .txt）ができる → Brush: `brush_app.exe D:\vr-homes\Real\<部屋> --with-viewer --max-splats 2000000 --export-path D:\vr-homes\Real\out --export-name <部屋>_{iter}.ply` → 最後の `_30000.ply` をサイトに入れる。RealityScan の **Model の書き出し（メッシュの .ply）は使えない**。172教室は645枚のうち435枚が位置合わせできた。
+- **作業場所は D ドライブ**（2026/12/1 から。C がいっぱいになったため）。撮った写真は `D:\vr-homes\img\171`・`176`・`ホール_1`、RealityScan のプロジェクトと書き出しは `D:\vr-homes\Real\output\<部屋>`（今は `171`（`171Classroom.rsproj`）と `ho-ru`）、Brush 本体は `D:\vr-homes\Real\brush-app-x86_64-pc-windows-msvc`、Brush の結果は `D:\vr-homes\Real\out`。**リポジトリの本体も `D:\vr-homes`**（コードもここで直す）。前の `C:\Users\pomap\vr-homes` はもう使わない。C には写真や書き出しを置かない（1回の書き出しで数GB〜数十GBになる）。
+- RealityScan → Brush の手順: Align → Export → **Registration → COLMAP**（画像も書き出す。JPG にする。PNG だと1枚60MBになる）→ `<部屋>/images/` と `<部屋>/sparse/0/`（cameras・images・points3D の .txt）ができる → Brush を開いて `Real\output\<部屋>` を読み込む（Claude のシェルの裏で起動するとウィンドウが出ないので、しまが開くか `Start-Process` で開く）→ 30000ステップ。**Brush の画面から動かすと `--export-path` などの指定は効かず、Brush のフォルダに `export_05000〜30000.ply` で保存され、前の同じ名前のファイルを上書きする**。終わったら `Real\out\<部屋>_30000.ply` に移して名前を付ける。RealityScan の **Model の書き出し（メッシュの .ply）は使えない**。171教室は645枚のうち435枚が位置合わせできた（355万点・837MB）。
+- Claude が .ply → .spz に変換するとき: Node.js は `D:\tools\node-v26.14.0-win-x64\node.exe`（2026/12/1 に公式から入れた）。`app.js` の `plyToSpz`・`processSpz` などを取り出して、サイトと同じ変換をする。変換のあと、ローカルで動かしたサイトのビューアで自動の位置合わせを確かめ、向きと大きさを直して `schoolSplats()` に書く。
+- 171教室（2026/12/1）: 間取りの「特別教室（下・左）」を「171教室」に名前を変えた（ホールの東どなり。しまが横幅 9.22m を実測した部屋）。黒板が西（ホール側、ドアは北寄り）・窓が南・ロッカーと廊下側の窓が北・掲示板が東が正しい向き。自動の位置合わせは廊下の点に引っぱられて90°ずれたので直した。天井3mで大きさをそろえると間取りより1.28倍大きかったので 0.78倍（壁の重なりが一番よい倍率）。位置は {x:17.346, y:-0.029, z:-37.77, rotY:143.91, scale:0.78, flip:true}。
 - **RealityScan→Brush の .ply は大きさがメートルでなく、向きも傾いている**（サイトの変換は「1単位=1m・床が水平」のつもり）。2026/11/28 のホール（写真164枚、`img/` はリポジトリに入れない）は、床・天井・壁の面を探して水平にし、ホールの幅 5.12m と天井 3m から 0.36倍してから .spz にした（60万点・9.6MB）。間取りの位置は {x:11.077, y:0, z:-34.942, rotY:0.38, flip:true}。ベンチが東の壁の南側（ベランダの窓の横）に来るのが正しい向き。
 - v48 から、サイトの .ply 変換（`levelSplat`）が同じことを自動でやる：床・天井・壁の面を探して水平にし、間取りの天井の高さ（なければ2.4m）で大きさをそろえる。間引きは「不透明度×見かけの面積」が大きい点から残す（均等に間引くと穴だらけで暗くなる）。
 - ホールのような長方形の部屋は、自動の位置合わせで **180°逆**になることがある。「撮った部屋」を選んで合わせたあと、ベンチや窓の位置で向きを確かめ、違えば「90°回す」を2回。
