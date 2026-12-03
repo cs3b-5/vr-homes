@@ -31,7 +31,7 @@
 | `demo/` | 学校のデモ（1号館3階の間取り `1gokan_3F.json`、ホールの実写 `1gokan_hall3.spz`、171教室の実写 `1gokan_171.spz`。部屋ごとの実写と位置は `features.js` の `schoolSplats()`。古い `1gokan_hall.spz`・`1gokan_hall2.spz` は消した。まだ古い方を指す物件は `features.js` の `fixOldSplat` で新しい方と正しい位置に切り替わる） |
 | `poster/` | 卒研ポスター（A1）。下に説明 |
 | `docs/` | 発表・展示の資料（`アンケート案.md`・`実機チェック表.md`・`技術の説明.md`） |
-| `happyou/` | 12/4 プレ展示で使うもの（`QR掲示_A4.pdf`・`QR_お客さん.png`・`QR_管理者.png`・`QR_トップ.png`・`当日の手順.md`・`技術の説明（質問されたとき用）.md`）。下に説明 |
+| `happyou/` | 12/4 プレ展示で使うもの（`QR掲示_A4.pdf`・`QR_お客さん.png`・`QR_管理者.png`・`QR_トップ.png`・`当日の手順.md`・`説明の台本.md`・`技術の説明（質問されたとき用）.md`）。下に説明 |
 
 間取りデータ: 50px = 1m。部屋は `wx,wy,ww,wh`（長方形）か `vertices`（多角形、斜めの壁OK）。開口は `wall`（North/East/South/West）か `edgeIndex`。
 
@@ -84,5 +84,13 @@
 ## 発表の資料（`happyou/`、2026/12/3）
 - `QR掲示_A4.pdf`: 1ページ目＝お客さん向けの掲示（QR は `?try=user`）、2ページ目＝係の人用（デモアカウント①お客さん ②管理者の QR と説明）。
 - QR の画像: `QR_お客さん.png`（`https://cs3b-5.github.io/vr-homes/?try=user`）・`QR_管理者.png`（`?try=admin`）・`QR_トップ.png`（トップ）。
+- `説明の台本.md`: 30秒版・1分版・体験してもらうときの声かけ・管理者画面の見せ方・よく聞かれる質問。実写の枚数「1部屋あたり500枚くらい」はしまが確認済み（ホール464枚・171教室645枚）。
 - `当日の手順.md`: 前の日にやること・見せ方（1人2〜3分）・うまくいかないとき。`技術の説明（質問されたとき用）.md` は `docs/技術の説明.md` のコピー。
-- QR と PDF は npm の `qrcode` と Playwright（PC の Chrome を使う `channel:'chrome'`）で作った。作るスクリプトはリポジトリに入れていない。URL を変えたら作り直す。
+- QR と PDF は npm の `qrcode` と Playwright（PC の Chrome を使う `channel:'chrome'`）で作った。作るスクリプトはリポジトリに入れていない（下のバックアップの `作り直す用\` にある）。URL を変えたら作り直す。
+- **バックアップ**（このPC）: `C:\Users\user\sotuken\happyou_バックアップ_2026-12-03\`（リポジトリの外）。`happyou/` の全部のファイル＋ `作り直す用\`（`gen.js`・`package.json`・`README.txt`。`npm i` → `node gen.js` で、ひとつ上のフォルダに QR と PDF を作り直す）。`happyou/` を変えたら、こっちにもコピーする。
+
+## 2026/12/3 にやったこと（プレ展示の前の日）
+- PR #29: お試しログイン（v57）。PR #30: `happyou/` を入れた。PR #31: 引き継ぎメモ。PR #32: 説明の台本。
+- 公開サイト（v57）で `?try=user`・`?try=admin` で入れることを確かめた（コンソールのエラーなし）。
+- このPCのリポジトリは `C:\Users\user\sotuken\vr-homes`（このPCには D ドライブが無い。上の「作業場所は D ドライブ」は別のPCの話）。`img/`（写真）と `RealPhotos/` は Git に入れない。
+- 前の日のうちに班でやること（まだ）: QRを印刷して読めるか、展示の端末に「登録しないで試す」が出るか、実機で一度通す（スマホのスティック・スマホVRの見つめて歩く・Quest のスティック）、充電。
