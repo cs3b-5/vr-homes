@@ -2233,6 +2233,15 @@ async function openSchoolDemo() {
   finally { if (b) b.disabled = false; }
 }
 window.fxOpenSchoolDemo = openSchoolDemo;
+// ウェルカムページ（welcome.html）から: ?open=school で開くと、すぐ学校のデモのVRが開く
+(function () {
+  const q = new URLSearchParams(location.search);
+  if (q.get('open') !== 'school') return;
+  q.delete('open');
+  try { const s = q.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch (e) {}
+  const go = () => setTimeout(openSchoolDemo, 300);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
 function initHero() {
   const st = $('he-stage'), go = $('he-enter');
   const sc = $('he-school'); if (sc) sc.onclick = openSchoolDemo;
