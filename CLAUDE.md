@@ -14,7 +14,7 @@
 - GitHub: `cs3b-5/vr-homes`（**公開リポジトリ**。秘密は入れない）
 - 公開サイト: https://cs3b-5.github.io/vr-homes/ （main から GitHub Pages で自動公開）
 - 進め方: ブランチを作る → PR → main にマージ（しまの了承済み）。
-- **サイトのファイルを変えたら `sw.js` の `CACHE_NAME` の数字を1つ上げる**（今は `vr-homes-v59`）。上げないと古い画面が出る。
+- **サイトのファイルを変えたら `sw.js` の `CACHE_NAME` の数字を1つ上げる**（今は `vr-homes-v60`）。上げないと古い画面が出る。
 - Lambda（`lambda_function.py`, Python）は **このリポジトリに入っていない**。最新版は AWS のコンソールにある。学校のAWSルートアカウントしかない。
 - Lambda を直すとき: しまが `AWSCode/` にコードを置く（`.gitignore` 済み）→ Claude が直したファイルを作る → しまがコンソールに貼って Deploy。アクセスキーは絶対にコードに書かない。
 
@@ -29,7 +29,7 @@
 | `vr-viewer.html` | VRビューア（Babylon.js 9.29）。最初に見えるボタンは 模型・測る・家具・日当たり（＋上の「間取りで見る／実写」）。地図・ツアー・チェック・360° は「もっと見る」の中。実写・位置合わせ・スマホVR・WebXR |
 | `floor-editor.html` | 間取りエディタ（間取り図の画像から自動で作る、OCRは tesseract.js） |
 | `mascot.js` | キャラ「やどかりん」の SVG |
-| `demo/` | 学校のデモ（1号館3階の間取り `1gokan_3F.json`、ホールの実写 `1gokan_hall3.spz`、171教室の実写 `1gokan_171.spz`。部屋ごとの実写と位置は `features.js` の `schoolSplats()`。古い `1gokan_hall.spz`・`1gokan_hall2.spz` は消した。まだ古い方を指す物件は `features.js` の `fixOldSplat` で新しい方と正しい位置に切り替わる） |
+| `demo/` | 学校のデモ（1号館7階の間取り `1gokan_7F.json`（2026/12/3 に 3階→7階 に直した。実写を撮ったのは7階。間取りは3階の避難経路図から作ったが、7階も同じ間取り）、ホールの実写 `1gokan_hall3.spz`、171教室の実写 `1gokan_171.spz`。部屋ごとの実写と位置は `features.js` の `schoolSplats()`。古い `1gokan_hall.spz`・`1gokan_hall2.spz` は消した。まだ古い方を指す物件は `features.js` の `fixOldSplat` で新しい方と正しい位置に切り替わる） |
 | `poster/` | 卒研ポスター（A1）。下に説明 |
 | `docs/` | 発表・展示の資料（`アンケート案.md`・`実機チェック表.md`・`技術の説明.md`・`未完成と課題.md`（まだ終わっていないもの・未成熟なもの）・`他のサービスより良いところ.md`（他のVR内見とくらべて）) |
 | `happyou/` | 12/4 プレ展示で使うもの（`QR掲示_A4.pdf`・`QR_ウェルカム.png`・`QR_お客さん.png`・`QR_管理者.png`・`QR_トップ.png`・`当日の手順.md`・`説明の台本.md`・`技術の説明（質問されたとき用）.md`・`他のサービスより良いところ（違いを聞かれたとき用）.md`・`未完成と課題（課題を聞かれたとき用）.md`）。下に説明 |
