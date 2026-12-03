@@ -30,7 +30,7 @@
 | `mascot.js` | キャラ「やどかりん」の SVG |
 | `demo/` | 学校のデモ（1号館3階の間取り `1gokan_3F.json`、ホールの実写 `1gokan_hall3.spz`、171教室の実写 `1gokan_171.spz`。部屋ごとの実写と位置は `features.js` の `schoolSplats()`。古い `1gokan_hall.spz`・`1gokan_hall2.spz` は消した。まだ古い方を指す物件は `features.js` の `fixOldSplat` で新しい方と正しい位置に切り替わる） |
 | `poster/` | 卒研ポスター（A1）。下に説明 |
-| `docs/` | 発表・展示の資料（`アンケート案.md`・`実機チェック表.md`・`技術の説明.md`） |
+| `docs/` | 発表・展示の資料（`アンケート案.md`・`実機チェック表.md`・`技術の説明.md`・`未完成と課題.md`（まだ終わっていないもの・未成熟なもの）） |
 | `happyou/` | 12/4 プレ展示で使うもの（`QR掲示_A4.pdf`・`QR_お客さん.png`・`QR_管理者.png`・`QR_トップ.png`・`当日の手順.md`・`説明の台本.md`・`技術の説明（質問されたとき用）.md`）。下に説明 |
 
 間取りデータ: 50px = 1m。部屋は `wx,wy,ww,wh`（長方形）か `vertices`（多角形、斜めの壁OK）。開口は `wall`（North/East/South/West）か `edgeIndex`。
