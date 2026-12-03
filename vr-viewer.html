@@ -360,7 +360,7 @@ const maxDpr = isTouch ? 1.5 : 2;   // スマホは解像度を抑えて軽く�
 engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, maxDpr));
 // 実写はとても重いので、かくかくしてきたら自動で画面の細かさを下げる(速くなったら少しずつ戻す)
 const BASE_HSL = engine.getHardwareScalingLevel();
-const REAL_HSL = isTouch ? Math.max(BASE_HSL, 1) : BASE_HSL;   // スマホの実写は高精細にしない(ぼやけた写真なので見た目はほぼ同じ)
+const REAL_HSL = BASE_HSL;   // 実写もふだんと同じ細かさで出す(かくかくしたら下で自動で下げる)
 let dynHsl = REAL_HSL, dynSlow = 0, dynFast = 0;
 setInterval(function () {
   if (document.hidden || inXR) return;
@@ -1542,7 +1542,7 @@ function loadScriptOnce(src) {
 }
 /* 実写を端末に合わせて軽くする: スマホ・Quest は点を減らす(見た目への効き具合が大きい点から残す) */
 const IS_QUEST = /OculusBrowser|Quest|Pico/i.test(navigator.userAgent);
-const SPLAT_MAX = IS_QUEST ? 150000 : isTouch ? 100000 : 350000;   // 重さはほぼ点の数に比例する
+const SPLAT_MAX = IS_QUEST ? 200000 : isTouch ? 200000 : Infinity;   // 重さはほぼ点の数に比例する(PCは全部出す)
 async function lightenSpz(url) {
   if (typeof DecompressionStream === "undefined") return url;
   const raw = await (await fetch(url)).arrayBuffer();
