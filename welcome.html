@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VR Homes — 行く前に、住んでみる。</title>
+<meta name="description" content="間取り図の画像から、ブラウザだけで歩ける部屋をつくる。スマホ・PC・VRゴーグルで使える、不動産のVR内見サイト。">
+<meta name="theme-color" content="#FFF7EC">
+<meta property="og:title" content="VR Homes — 行く前に、住んでみる。">
+<meta property="og:description" content="間取り図の画像から、ブラウザだけで歩ける部屋をつくる。不動産のVR内見サイト。">
+<meta property="og:image" content="welcome/vr-ldk.webp">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --ink:#2D2A32; --muted:#5E5866; --cream:#FFF7EC; --paper:#FFFFFF;
+  --coral:#E8604A; --coral-d:#B8432F; --coral-l:#FFE3DA;
+  --teal:#178277; --teal-d:#0F5E56; --mint:#D6F1EC; --sun:#FFF0C2; --line:#E8DFD3;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Zen Kaku Gothic New',-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;background:var(--cream);color:var(--ink);line-height:1.75;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.round{font-family:'Zen Maru Gothic',sans-serif}
+
+/* ── ヘッダー ── */
+.hd{position:sticky;top:0;z-index:20;background:rgba(255,247,236,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:20px}
+.brand .yk{width:40px;height:40px}
+.hd nav{margin-left:auto;display:flex;gap:6px;align-items:center}
+.hd nav a.lk{text-decoration:none;font-size:14px;font-weight:700;padding:8px 10px;border-radius:10px;color:var(--muted)}
+.hd nav a.lk:hover{background:var(--mint);color:var(--teal-d)}
+@media(max-width:760px){.hd nav a.lk{display:none}}
+
+/* ── ボタン ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:16px;font-weight:700;font-size:16px;text-decoration:none;border:2.5px solid var(--ink);transition:transform .15s, box-shadow .15s;font-family:inherit}
+.btn i{font-size:20px}
+.btn-main{background:var(--coral);color:#fff;box-shadow:0 5px 0 var(--coral-d);border-color:var(--coral-d)}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--coral-d)}
+.btn-sub{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 var(--ink)}
+.btn-sub:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
+.btn-sm{min-height:40px;padding:8px 16px;font-size:14px;box-shadow:0 3px 0 var(--coral-d)}
+.btn:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+
+/* ── ヒーロー ── */
+.hero{padding:56px 0 40px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--teal-d);background:var(--mint);padding:5px 12px;border-radius:999px}
+.hero h1{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:clamp(40px,6.4vw,76px);line-height:1.18;letter-spacing:.01em;margin:18px 0 16px}
+.hero h1 em{font-style:normal;color:var(--coral)}
+.hero .lead{font-size:clamp(16px,1.6vw,19px);color:var(--muted);max-width:30em}
+.hero .cta{display:flex;flex-wrap:wrap;gap:14px;margin:28px 0 14px}
+.devices{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted)}
+.devices span{display:inline-flex;align-items:center;gap:4px;background:var(--paper);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+.shot{position:relative}
+.shot .frame{border:3px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--paper);box-shadow:10px 10px 0 var(--teal)}
+.shot .frame img{aspect-ratio:16/10;object-fit:cover;width:100%}
+.shot .bubble{position:absolute;left:-14px;bottom:-22px;display:flex;align-items:flex-end;gap:4px}
+.shot .bubble .yk{width:96px;height:96px}
+.shot .bubble p{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px 16px 16px 4px;padding:8px 14px;font-weight:700;font-size:14px;margin-bottom:48px;white-space:nowrap}
+@media(max-width:860px){
+  .hero{padding:32px 0 48px}
+  .hero .wrap{grid-template-columns:1fr;gap:36px}
+  .shot .bubble .yk{width:76px;height:76px}
+  .shot .bubble p{margin-bottom:36px;font-size:13px}
+}
+
+/* ── セクション ── */
+section{padding:72px 0}
+.sec-h{text-align:center;margin-bottom:40px}
+.sec-h .kicker{font-size:13px;font-weight:700;color:var(--coral);letter-spacing:.12em}
+.sec-h h2{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:clamp(26px,3.4vw,38px);line-height:1.35;margin-top:6px}
+.sec-h p{color:var(--muted);margin-top:10px}
+.alt{background:var(--paper);border-block:1px solid var(--line)}
+
+/* 課題 → 仕組み → 効果 */
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.why .card{background:var(--paper);border:2.5px solid var(--ink);border-radius:var(--r);padding:24px 22px;position:relative}
+.why .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.why .card:nth-child(1) .tag{background:var(--coral-l);color:var(--coral-d)}
+.why .card:nth-child(2) .tag{background:var(--mint);color:var(--teal-d)}
+.why .card:nth-child(3) .tag{background:var(--sun);color:#7a5a00}
+.why h3{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:22px;line-height:1.4}
+.why p{color:var(--muted);font-size:15px;margin-top:8px}
+.why .card:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;width:16px;height:16px;border-top:3px solid var(--ink);border-right:3px solid var(--ink);transform:translateY(-50%) rotate(45deg);background:transparent}
+@media(max-width:760px){.why{grid-template-columns:1fr}.why .card:not(:last-child)::after{right:50%;top:auto;bottom:-15px;transform:translateX(50%) rotate(135deg)}}
+
+/* 3ステップ */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:st}
+.step{background:var(--cream);border:2.5px solid var(--ink);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.step .pic{aspect-ratio:4/3;background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:2.5px solid var(--ink)}
+.step .pic img{width:100%;height:100%;object-fit:contain;padding:10px}
+.step .pic.cover img{object-fit:cover;padding:0}
+.step .tx{padding:18px 20px 22px}
+.step h3{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:20px;display:flex;align-items:center;gap:10px}
+.step h3::before{counter-increment:st;content:counter(st);display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--coral);color:#fff;font-size:17px;flex:none}
+.step p{color:var(--muted);font-size:15px;margin-top:6px}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+
+/* できること */
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.feat{background:var(--paper);border:2.5px solid var(--ink);border-radius:var(--r);overflow:hidden}
+.feat img{aspect-ratio:4/3;object-fit:cover;width:100%;border-bottom:2.5px solid var(--ink)}
+.feat .tx{padding:14px 16px 18px}
+.feat h3{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:18px;display:flex;align-items:center;gap:6px}
+.feat h3 i{color:var(--teal)}
+.feat p{color:var(--muted);font-size:14px;margin-top:4px}
+@media(max-width:960px){.feats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.feats{grid-template-columns:1fr}}
+.real{margin-top:22px;display:flex;gap:18px;align-items:center;background:var(--mint);border:2.5px solid var(--ink);border-radius:var(--r);padding:20px 24px}
+.real i.big{font-size:40px;color:var(--teal-d);flex:none}
+.real h3{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:19px}
+.real p{font-size:15px;color:var(--ink);opacity:.85}
+
+/* 端末 */
+.dev{display:grid;grid-template-columns:auto 1fr;gap:48px;align-items:center}
+.dev .phone{width:220px;border:3px solid var(--ink);border-radius:30px;overflow:hidden;box-shadow:10px 10px 0 var(--coral)}
+.dev ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dev li{background:var(--cream);border:2px solid var(--line);border-radius:18px;padding:16px 18px}
+.dev li b{display:flex;align-items:center;gap:8px;font-size:17px}
+.dev li b i{font-size:24px;color:var(--coral)}
+.dev li span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+@media(max-width:760px){.dev{grid-template-columns:1fr;justify-items:center}.dev ul{grid-template-columns:1fr;width:100%}.dev .phone{width:180px}}
+
+/* ちがい */
+.diff{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.diff div{border-top:4px solid var(--coral);background:var(--paper);border-radius:0 0 18px 18px;padding:20px 20px 22px;border-inline:1px solid var(--line);border-bottom:1px solid var(--line)}
+.diff h3{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:18px;line-height:1.45}
+.diff p{color:var(--muted);font-size:14.5px;margin-top:8px}
+@media(max-width:860px){.diff{grid-template-columns:1fr}}
+
+/* 最後の呼びかけ */
+.try{background:var(--ink);color:#fff;border-radius:32px;padding:48px 40px;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center}
+.try h2{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:clamp(26px,3.2vw,36px);line-height:1.35}
+.try p{opacity:.8;margin-top:8px}
+.try .cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px}
+.try .btn-sub{background:transparent;color:#fff;border-color:#fff;box-shadow:0 5px 0 rgba(255,255,255,.35)}
+.try .qr{background:#fff;border-radius:20px;padding:14px;text-align:center;color:var(--ink);font-size:13px;font-weight:700}
+.try .qr img{width:168px;height:168px;margin-bottom:6px;image-rendering:pixelated}
+@media(max-width:760px){.try{grid-template-columns:1fr;padding:36px 24px}.try .qr{display:none}}
+
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+footer{padding:40px 0 56px;color:var(--muted);font-size:13.5px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:16px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--teal-d);text-decoration:underline}
+
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="wrap">
+    <a class="brand" href="welcome.html"><span class="yk" id="yk-logo" aria-hidden="true"></span>VR Homes</a>
+    <nav aria-label="ページ内">
+      <a class="lk" href="#how">しくみ</a>
+      <a class="lk" href="#features">できること</a>
+      <a class="lk" href="#devices">使える端末</a>
+      <a class="btn btn-main btn-sm" href="index.html">サイトを開く</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ヒーロー -->
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow"><i class="ti ti-school" aria-hidden="true"></i>情報システム科3年B組 5班 卒業研究</span>
+        <h1>行く前に、<br><em>住んでみる。</em></h1>
+        <p class="lead">間取り図の画像から、<b>ブラウザだけで歩ける部屋</b>をつくる。不動産のVR内見サイトです。アプリのインストールも、登録もいりません。</p>
+        <div class="cta">
+          <a class="btn btn-main" href="index.html?open=school"><i class="ti ti-walk" aria-hidden="true"></i>学校の1号館を歩いてみる</a>
+          <a class="btn btn-sub" href="index.html"><i class="ti ti-home-search" aria-hidden="true"></i>物件をさがす</a>
+        </div>
+        <div class="devices" aria-label="使える端末">
+          <span><i class="ti ti-device-mobile" aria-hidden="true"></i>スマホ</span>
+          <span><i class="ti ti-device-laptop" aria-hidden="true"></i>パソコン</span>
+          <span><i class="ti ti-cardboards" aria-hidden="true"></i>スマホVRゴーグル</span>
+          <span><i class="ti ti-device-vision-pro" aria-hidden="true"></i>Meta Quest</span>
+        </div>
+      </div>
+      <div class="shot">
+        <div class="frame"><img src="welcome/vr-ldk.webp" width="1600" height="900" alt="VRで見たリビング・ダイニング。窓、テーブル、ソファ、キッチンが見える"></div>
+        <div class="bubble"><span class="yk" id="yk-hero" aria-hidden="true"></span><p>中を歩いてみよう！</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 課題 → しくみ → 効果 -->
+  <section class="alt" id="why">
+    <div class="wrap">
+      <div class="sec-h"><div class="kicker">WHY</div><h2>部屋さがしの「行ってみないとわからない」を、へらしたい</h2></div>
+      <div class="why">
+        <div class="card"><span class="tag">課題</span><h3>内見に行くのは大変</h3><p>時間がない、遠い。写真や間取り図だけでは、広さや動きやすさがわかりにくい。</p></div>
+        <div class="card"><span class="tag">しくみ</span><h3>間取り図から自動で3D</h3><p>間取り図の画像を読みとって部屋を組み立て、そのままブラウザで歩けるようにします。</p></div>
+        <div class="card"><span class="tag">効果</span><h3>家にいながら内見</h3><p>広さや家具の置き方を先に確かめて、「思っていたのと違う」をへらします。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3ステップ -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-h"><div class="kicker">HOW</div><h2>間取り図から、歩ける部屋へ</h2><p>不動産会社の人は、間取り図の画像を入れるだけ。</p></div>
+      <div class="steps">
+        <div class="step"><div class="pic"><img src="welcome/madori.webp" width="900" height="737" alt="2LDKの間取り図" loading="lazy"></div><div class="tx"><h3>画像を入れる</h3><p>間取り図の画像を入れると、壁・ドア・窓と、「洋室 6帖」などの文字を読みとります。</p></div></div>
+        <div class="step"><div class="pic"><img src="welcome/plan3d.webp" width="1100" height="843" alt="間取り図から作られた3Dの部屋を上から見たところ" loading="lazy"></div><div class="tx"><h3>自動で3Dに</h3><p>読みとった形と広さから、部屋を3Dに組み立てます。その場で手直しもできます。</p></div></div>
+        <div class="step"><div class="pic cover"><img src="welcome/vr-ldk.webp" width="1600" height="900" alt="3Dの部屋の中から見たリビング" loading="lazy"></div><div class="tx"><h3>ブラウザで内見</h3><p>URLを開くだけで、部屋の中を自由に歩けます。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- できること -->
+  <section class="alt" id="features">
+    <div class="wrap">
+      <div class="sec-h"><div class="kicker">FEATURES</div><h2>部屋の中で、できること</h2><p>住んだあとのことまで、1つの画面でためせます。</p></div>
+      <div class="feats">
+        <div class="feat"><img src="welcome/doll.webp" width="900" height="534" alt="部屋全体を上から見た模型" loading="lazy"><div class="tx"><h3><i class="ti ti-box" aria-hidden="true"></i>模型で全体を見る</h3><p>上から部屋全体を見わたして、行きたい所をタップ。</p></div></div>
+        <div class="feat"><img src="welcome/measure.webp" width="900" height="534" alt="窓の幅を測っているところ" loading="lazy"><div class="tx"><h3><i class="ti ti-ruler-measure" aria-hidden="true"></i>長さを測る</h3><p>2か所タップするだけで、壁や窓の長さがわかります。</p></div></div>
+        <div class="feat"><img src="welcome/furn.webp" width="900" height="534" alt="ソファを置いて大きさを確かめているところ" loading="lazy"><div class="tx"><h3><i class="ti ti-sofa" aria-hidden="true"></i>家具を置く</h3><p>ソファやベッドを置いて、入るか・動けるかを確かめます。</p></div></div>
+        <div class="feat"><img src="welcome/sun.webp" width="900" height="534" alt="日当たりを確かめているところ" loading="lazy"><div class="tx"><h3><i class="ti ti-sun" aria-hidden="true"></i>日当たり</h3><p>物件の場所と月・時刻から、差しこむ光と影を出します。</p></div></div>
+      </div>
+      <div class="real">
+        <i class="ti ti-camera big" aria-hidden="true"></i>
+        <div><h3>写真から作った「実写」も重ねられる</h3><p>スマホで撮った写真から部屋を3Dにして（ガウシアンスプラット）、間取りの上に自動で位置を合わせます。学校のデモでは、ホールと171教室が実写です。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 端末 -->
+  <section id="devices">
+    <div class="wrap">
+      <div class="sec-h"><div class="kicker">DEVICES</div><h2>アプリなし。同じURLで、どの端末でも</h2></div>
+      <div class="dev">
+        <img class="phone" src="welcome/phone.webp" width="560" height="1212" alt="スマホで開いたVR Homesのトップ画面">
+        <ul>
+          <li><b><i class="ti ti-device-mobile" aria-hidden="true"></i>スマホ</b><span>左下のスティックで歩いて、画面をなぞって見回す。</span></li>
+          <li><b><i class="ti ti-device-laptop" aria-hidden="true"></i>パソコン</b><span>WASD・矢印キーで歩いて、ドラッグで向きを変える。</span></li>
+          <li><b><i class="ti ti-cardboards" aria-hidden="true"></i>スマホVRゴーグル</b><span>画面を左右2つに分けて表示。頭を動かすと見回せる。</span></li>
+          <li><b><i class="ti ti-device-vision-pro" aria-hidden="true"></i>Meta Quest</b><span>ブラウザからVRの中へ。スティックで歩いて、向きを変える。</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ちがい -->
+  <section class="alt" id="diff">
+    <div class="wrap">
+      <div class="sec-h"><div class="kicker">DIFFERENCE</div><h2>よくあるVR内見との違い</h2></div>
+      <div class="diff">
+        <div><h3>現地で撮影しなくても作れる</h3><p>360°カメラで部屋を撮る必要がありません。間取り図の画像だけで作れるので、まだ建っていない部屋でも見られます。</p></div>
+        <div><h3>見回すだけでなく、自由に歩ける</h3><p>撮った地点から見回すのではなく、部屋のどこへでも歩いて行けます。廊下の幅やドアからの距離もつかめます。</p></div>
+        <div><h3>測る・家具・日当たり・実写を1か所で</h3><p>住んだあとに気になることを、同じビューアの中でまとめて確かめられます。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 最後の呼びかけ -->
+  <section>
+    <div class="wrap">
+      <div class="try">
+        <div>
+          <h2>まずは、学校の1号館を歩いてみてください</h2>
+          <p>1号館3階を、間取りから作った3Dで歩けます。ホールと171教室は、写真から作った実写です。</p>
+          <div class="cta">
+            <a class="btn btn-main" href="index.html?open=school"><i class="ti ti-walk" aria-hidden="true"></i>1号館を歩いてみる</a>
+            <a class="btn btn-sub" href="index.html?try=user"><i class="ti ti-user" aria-hidden="true"></i>登録しないで試す</a>
+          </div>
+        </div>
+        <div class="qr"><img src="happyou/QR_お客さん.png" width="168" height="168" alt="スマホで開くためのQRコード">スマホで読みとる</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>VR Homes ／ 情報システム科3年B組 5班 卒業研究</div>
+    <nav aria-label="そのほか">
+      <a href="index.html">サイトを開く</a>
+      <a href="help.html">ヘルプ</a>
+      <a href="terms.html">利用規約</a>
+      <a href="privacy.html">プライバシーポリシー</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="mascot.js"></script>
+<script>
+  (function(){
+    if(!window.Yadokarin) return;
+    var a=document.getElementById('yk-logo'); if(a) a.innerHTML=Yadokarin.svg({size:40,wave:false,title:''});
+    var b=document.getElementById('yk-hero'); if(b) b.innerHTML=Yadokarin.svg({size:96,title:''});
+    document.querySelectorAll('.yk svg').forEach(function(s){s.setAttribute('width','100%');s.setAttribute('height','100%');s.setAttribute('aria-hidden','true');});
+  })();
+</script>
+</body>
+</html>

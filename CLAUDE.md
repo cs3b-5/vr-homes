@@ -14,7 +14,7 @@
 - GitHub: `cs3b-5/vr-homes`（**公開リポジトリ**。秘密は入れない）
 - 公開サイト: https://cs3b-5.github.io/vr-homes/ （main から GitHub Pages で自動公開）
 - 進め方: ブランチを作る → PR → main にマージ（しまの了承済み）。
-- **サイトのファイルを変えたら `sw.js` の `CACHE_NAME` の数字を1つ上げる**（今は `vr-homes-v57`）。上げないと古い画面が出る。
+- **サイトのファイルを変えたら `sw.js` の `CACHE_NAME` の数字を1つ上げる**（今は `vr-homes-v58`）。上げないと古い画面が出る。
 - Lambda（`lambda_function.py`, Python）は **このリポジトリに入っていない**。最新版は AWS のコンソールにある。学校のAWSルートアカウントしかない。
 - Lambda を直すとき: しまが `AWSCode/` にコードを置く（`.gitignore` 済み）→ Claude が直したファイルを作る → しまがコンソールに貼って Deploy。アクセスキーは絶対にコードに書かない。
 
@@ -22,6 +22,7 @@
 | ファイル | 中身 |
 |---|---|
 | `index.html` | サイト本体（画面の骨組み） |
+| `welcome.html` | ウェルカムページ（サービスの紹介。課題→しくみ→効果、3ステップ、できること、使える端末、よくあるVR内見との違い）。画像は `welcome/`（ポスターの画像を Web 用に小さくした .webp）。ボタンは `index.html?open=school`（すぐ学校のデモのVRが開く。`features.js`）と `index.html?try=user` |
 | `app.js` | 本体の処理（物件・ログイン・お試しログイン `demoLogin`・地図・物件フォーム・実写データの下ごしらえ `processSpz` / `plyToSpz`） |
 | `features.js` | 追加機能（予約・間取りから探す・物件フォームの使いやすさ・トップの「学校の1号館を体験する」・学校デモの登録 `?demo=school` など） |
 | `theme.css` / `site.css` | 見た目 |
