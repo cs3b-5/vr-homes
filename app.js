@@ -8,11 +8,22 @@ const AWS_API_URL  = 'https://h5mx5gy6l2y7v6k46kxxfsm4li0cxnpr.lambda-url.ap-nor
 const TOKEN_KEY = 'vr_session_token';
 function getToken(){ try{ return localStorage.getItem(TOKEN_KEY)||''; }catch(e){ return ''; } }
 function setToken(t){ try{ if(t) localStorage.setItem(TOKEN_KEY,t); else localStorage.removeItem(TOKEN_KEY); }catch(e){} }
+/* お試しアカウント（展示用。サーバーには無く、何も保存しない） */
+const TRY_EMAILS = ['demo@vrhomes.jp','admin@vrhomes.jp'];
+function isTrySession(){ try{ return TRY_EMAILS.indexOf(localStorage.getItem('vr_session_email'))>=0; }catch(e){ return false; } }
 /* AWS への通信には自動で通行証を付ける */
 (function(){
   const _fetch=window.fetch.bind(window);
   window.fetch=function(input, init){
     const url=typeof input==='string'?input:((input&&input.url)||'');
+    // お試しアカウント（展示用）はサーバーのデータを変えない。読むだけの通信だけ通す
+    if(url.indexOf(AWS_API_URL)===0 && isTrySession()){
+      const action=(url.match(/[?&]action=([^&]+)/)||[])[1]||'';
+      if(['list','login','getUsers'].indexOf(action)<0){
+        return Promise.resolve(new Response(JSON.stringify({success:false,error:'お試しアカウントなので保存しません'}),
+          {status:403,headers:{'Content-Type':'application/json'}}));
+      }
+    }
     const token=getToken();
     if(token && url.indexOf(AWS_API_URL)===0){
       init=Object.assign({}, init||{});
@@ -1319,6 +1330,19 @@ async function gateLogin(){
 
   showGateMsg('サーバーにつながりませんでした。通信環境を確認して、もう一度お試しください',true);
 }
+
+/* お試しログイン（展示用）: kind は 'user'（お客さん）か 'admin'（管理者）。パスワードもサーバーも使わない */
+function demoLogin(kind){
+  const base=kind==='admin'?DEMO_ADMIN:DEMO_USER;
+  const user=userStore.find(u=>u.email===base.email)||base;
+  setToken('');
+  try{ localStorage.setItem('vr_session_email', user.email); }catch(e){}
+  _enterApp(user);
+  showToast(kind==='admin'
+    ? 'お試しの管理者で入りました。物件フォームは触れますが、登録はされません'
+    : 'お試しで入りました。「学校の1号館を体験する」からVRを歩けます','success',5000);
+}
+window.demoLogin=demoLogin;
 
 /* ログイン成功後の共通処理（新規ログイン・セッション復元で共用） */
 function _enterApp(user){
@@ -3308,6 +3332,10 @@ function resizeImageToDataURL(file,maxWidth=1200,quality=0.85){
 async function addProperty(){
   const gv=id=>(document.getElementById(id)||{}).value||'';
   const name=gv('af-name').trim();if(!name){alert('物件名を入力してください');return;}
+  if(isDemoUser(currentUser)){
+    showToast('お試しの管理者なので登録はしません（本物の管理者なら、ここで物件が公開されます）','info',6000);
+    return;
+  }
   const area=gv('af-area').trim(),rent=parseInt(gv('af-rent'))||0,madori=gv('af-madori').trim()||'−';
   const size=parseFloat(gv('af-size'))||0,station=gv('af-station').trim(),walkMin=parseInt(gv('af-walk-min'))||0;
   const address=gv('af-address').trim(),mgmt=parseInt(gv('af-mgmt'))||0;
@@ -3595,6 +3623,13 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 fetchUsers().then(()=>{
+  // QRコード用: ?try=user / ?try=admin で開くと、お試しアカウントですぐ入る
+  const tryKind=new URLSearchParams(location.search).get('try');
+  if(tryKind==='user'||tryKind==='admin'){
+    try{ localStorage.setItem('vr_session_email', tryKind==='admin'?DEMO_ADMIN.email:DEMO_USER.email); }catch(e){}
+    setToken('');
+    try{ const q=new URLSearchParams(location.search); q.delete('try'); const s=q.toString(); history.replaceState(history.state,'',location.pathname+(s?'?'+s:'')+location.hash); }catch(e){}
+  }
   // リロード時のログイン状態復元
   const restored=restoreSession();
   // 履歴ナビゲーションを初期化（スワイプ／戻るボタン対応）

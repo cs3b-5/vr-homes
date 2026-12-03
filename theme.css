@@ -616,3 +616,13 @@ body:has(#s-admin.active) .ykc-fab,body:has(#s-master.active) .ykc-fab,body:has(
   #af-submit-btn{min-width:0;flex:1}
 }
 #af-features-box{display:block}
+
+/* ログイン画面の「登録しないで試す」（展示用） */
+.gate-try{margin:-12px 0 22px;padding:14px;border-radius:var(--r-md);background:rgba(31,165,151,.12);border:1px solid rgba(31,165,151,.35)}
+.gate-try-title{font-size:12px;font-weight:700;color:#99f6e4;text-align:center;margin-bottom:10px}
+.gate-try-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gate-try-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:var(--r-md);border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-family:inherit;cursor:pointer;min-height:44px}
+.gate-try-btn i{font-size:22px;color:#5eead4}
+.gate-try-btn b{font-size:14px}
+.gate-try-btn small{font-size:10.5px;color:rgba(255,255,255,.6);line-height:1.4}
+.gate-try-btn:hover,.gate-try-btn:focus-visible{background:rgba(31,165,151,.25);border-color:rgba(94,234,212,.6)}

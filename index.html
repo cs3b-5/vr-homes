@@ -54,6 +54,14 @@
       <div class="login-title">VR Homes</div>
       <div class="login-sub">VR内見不動産サービス</div>
     </div>
+    <!-- 展示用: 登録しなくてもすぐ試せる（何も保存されない） -->
+    <div class="gate-try">
+      <div class="gate-try-title">登録しないで試す</div>
+      <div class="gate-try-btns">
+        <button type="button" class="gate-try-btn" onclick="demoLogin('user')"><i class="ti ti-user" aria-hidden="true"></i><b>お客さん</b><small>部屋をさがす・VRで歩く</small></button>
+        <button type="button" class="gate-try-btn" onclick="demoLogin('admin')"><i class="ti ti-settings" aria-hidden="true"></i><b>管理者</b><small>物件を登録する画面</small></button>
+      </div>
+    </div>
     <div class="login-tabs">
       <button id="gatab-login" class="login-tab on" onclick="switchGateAuth('login')">ログイン</button>
       <button id="gatab-reg"   class="login-tab"    onclick="switchGateAuth('reg')">新規登録</button>
