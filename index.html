@@ -941,7 +941,12 @@ if ('serviceWorker' in navigator) {
   // 新しい版のサイトに切りかわったら、1回だけ読み直して新しい画面にする（はじめて開いたときは読み直さない）
   const hadSW = !!navigator.serviceWorker.controller;
   let swReloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !swReloaded) { swReloaded = true; location.reload(); } });
+  // ただし開いてすぐ（8秒以内）で、VRを開いていないときだけ。サイトのファイルはいつもネットから最新を取るので、あとから切りかわったときは読み直さなくていい
+  // （Quest では新しい版の準備に1分ほどかかり、実写を見ている最中に読み直されてトップに戻されていた。2026/12/4）
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadSW || swReloaded || performance.now() > 8000 || document.getElementById('vr-viewer-overlay')) return;
+    swReloaded = true; location.reload();
+  });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
       .then(reg => console.log('[SW] 登録成功:', reg.scope))
