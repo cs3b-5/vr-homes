@@ -1589,6 +1589,14 @@ async function lightenSpz(url) {
     if (!s[1]) return;
     for (let k = 0; k < m; k++) { const i = idx[k]; out.set(d.subarray(s[0] + i * s[1], s[0] + i * s[1] + s[1]), o); o += s[1]; }
   });
+  // Quest は画面が暖色寄り（灰色0.5が R/B 1.17 で出る。2026/12/4 に USB でつないで測った）なので、実写の色を少し青寄りにして打ち消す
+  if (IS_QUEST) {
+    const gain = [0.86, 0.97, 1], SH = 0.28209479177387814, c0 = 16 + m * 10;
+    for (let k = 0; k < m * 3; k++) {
+      const j = c0 + k, v = 0.5 + SH * ((out[j] - 127.5) / 38.25);
+      out[j] = Math.max(0, Math.min(255, Math.round(((v * gain[k % 3] - 0.5) / SH) * 38.25 + 127.5)));
+    }
+  }
   const gz = await new Response(new Blob([out]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
   return URL.createObjectURL(new Blob([gz], { type: "application/octet-stream" }));
 }
