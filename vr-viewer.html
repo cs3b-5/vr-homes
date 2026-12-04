@@ -1406,7 +1406,7 @@ async function setupXR() {
     if (!ok) return;
     // Babylon の右下の小さなVRボタンは、道具のボタンに隠れて見えなかったので使わず、上に大きなボタンを出す
     // ゴーグルの画面は両目ぶんで重いので、少しだけ解像度を下げる(実写がかくかくしないように)
-    xrHelper = await scene.createDefaultXRExperienceAsync({ floorMeshes: floorMeshes, disableDefaultUI: true, outputCanvasOptions: { canvasOptions: { framebufferScaleFactor: 0.7 } } });
+    xrHelper = await scene.createDefaultXRExperienceAsync({ floorMeshes: floorMeshes, disableDefaultUI: true, outputCanvasOptions: { canvasOptions: { framebufferScaleFactor: dbgNum("vr_dbg_xrscale") || 0.7 } } });
     if (!xrHelper.baseExperience) return;
     hookXR();
     document.body.classList.add("xr-ok");
@@ -1542,7 +1542,26 @@ function loadScriptOnce(src) {
 }
 /* 実写を端末に合わせて軽くする: スマホ・Quest は点を減らす(見た目への効き具合が大きい点から残す) */
 const IS_QUEST = /OculusBrowser|Quest|Pico/i.test(navigator.userAgent);
-const SPLAT_MAX = IS_QUEST ? 150000 : isTouch ? 100000 : Infinity;   // 重さはほぼ点の数に比例する(PCは全部出す)
+// 試すとき用: localStorage の vr_dbg_splatmax・vr_dbg_xrscale で点の数・VRの画面の細かさを変えられる（Quest を USB でつないで調べたとき用）
+function dbgNum(k) { try { const v = parseFloat(localStorage.getItem(k)); return v > 0 ? v : null; } catch (e) { return null; } }
+const SPLAT_MAX = dbgNum("vr_dbg_splatmax") || (IS_QUEST ? 150000 : isTouch ? 100000 : Infinity);   // 重さはほぼ点の数に比例する(PCは全部出す)
+// VRゴーグルで実写が右目に映らない対策（Babylon.js 9.29）: 実写は目ごとに点を並べ替えるが、並べ替えは1つずつしかできず、
+// 毎フレーム左目が先に頼むので右目の番が回ってこない。右目も左目の並べ替えを使う（目の間は6cmなので見た目は同じ。並べ替えも半分になる）
+function shareEyeSort(mesh) {
+  const m = mesh && mesh._cameraViewInfos;
+  if (!m || m.__shareEye) return;
+  const get = m.get.bind(m);
+  m.get = function (id) {
+    if (typeof inXR !== "undefined" && inXR && xrHelper && xrHelper.baseExperience) {
+      const rc = xrHelper.baseExperience.camera.rigCameras;
+      if (rc && rc.length > 1 && id !== rc[0].uniqueId) {
+        for (let i = 1; i < rc.length; i++) if (rc[i].uniqueId === id) { const l = get(rc[0].uniqueId); if (l) return l; }
+      }
+    }
+    return get(id);
+  };
+  m.__shareEye = true;
+}
 // 学校のデモの実写は、スマホ・Quest では軽い版（60万点・約9.5MB）を使う。150万点の版は重すぎて、かくついたりページが読み込み直されたりした（2026/12/4）
 function liteSplatUrl(url) {
   if (!(IS_QUEST || isTouch) || typeof url !== "string") return url;
@@ -1583,7 +1602,7 @@ async function loadSplatMesh(url, ext, quiet) {
     if (!quiet && ev && ev.lengthComputable && ev.total) loadingText.textContent = "実写データを読み込み中… " + Math.round(ev.loaded / ev.total * 100) + "%";
   }, ext || ".spz");
   const root = new BABYLON.TransformNode("splatRoot", scene), mesh = res.meshes[0];
-  res.meshes.forEach(function (m) { if (!m.parent) m.parent = root; m.isPickable = false; });
+  res.meshes.forEach(function (m) { if (!m.parent) m.parent = root; m.isPickable = false; shareEyeSort(m); });
   // 点の位置データは読み込み後に少し遅れて用意されるので待つ(最大8秒)
   for (let i = 0; i < 80 && !(mesh._splatPositions && mesh._splatPositions.length); i++) await new Promise(function (r) { setTimeout(r, 100); });
   return { root: root, mesh: mesh };
