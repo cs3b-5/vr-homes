@@ -2098,6 +2098,7 @@ async function setupMultiSplats(list) {
 let multiT = 0;
 scene.onBeforeRenderObservable.add(function () {
   if (!multiSplats || alignMode) return;
+  if (typeof inXR !== "undefined" && inXR && viewMode !== "real") return;   // VRゴーグルで間取りを見ているときは、実写を裏で読み込まない（かくつく）
   multiT += Math.min(engine.getDeltaTime() / 1000, 0.1);
   if (multiT < 0.3) return;
   multiT = 0;
@@ -3257,6 +3258,9 @@ function onXRState(state) {
   const S = BABYLON.WebXRState;
   if (state === S.IN_XR) {
     inXR = true;
+    // VRゴーグルでは実写がとても重く、片目だけ映らないこともあるので、最初は間取りで見せる（メニューの「実写」で切り替えられる）
+    xrPrevMode = viewMode;
+    if (viewMode === "real") setViewMode("plan");
     closePanels(); if (dollMode) exitDoll(); if (tour) endTour(false); if (panoMode) exitPano();
     buildXRMenu(xrMenuParent || null).then(function (menu) {
       if (!xrMenuParent) {   // コントローラーがまだ無いときは目の前に浮かべる
@@ -3267,11 +3271,13 @@ function onXRState(state) {
     }).catch(function (e) { console.warn("VRメニューを作れませんでした", e); });
   } else if (state === S.NOT_IN_XR) {
     inXR = false; xrMeasure = false; xrPlace = false;
+    if (xrPrevMode && xrPrevMode !== viewMode) setViewMode(xrPrevMode);
+    xrPrevMode = null;
     if (xrMenu) xrMenu.plane.setEnabled(false);
     if (xrMap) xrMap.plane.setEnabled(false);
   }
 }
-let xrMenuParent = null;
+let xrMenuParent = null, xrPrevMode = null;
 function attachXRController(controller) {
   controller.onMotionControllerInitObservable.add(function (mc) {
     if (mc.handedness !== "left") return;
