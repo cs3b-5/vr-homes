@@ -360,7 +360,7 @@ const maxDpr = isTouch ? 1.5 : 2;   // スマホは解像度を抑えて軽く�
 engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, maxDpr));
 // 実写はとても重いので、かくかくしてきたら自動で画面の細かさを下げる(速くなったら少しずつ戻す)
 const BASE_HSL = engine.getHardwareScalingLevel();
-const REAL_HSL = BASE_HSL;   // 実写もふだんと同じ細かさで出す(かくかくしたら下で自動で下げる)
+const REAL_HSL = isTouch ? Math.max(BASE_HSL, 1) : BASE_HSL;   // スマホの実写は高精細にしない(重くなるため。かくかくしたら下で自動でさらに下げる)
 let dynHsl = REAL_HSL, dynSlow = 0, dynFast = 0;
 setInterval(function () {
   if (document.hidden || inXR) return;
@@ -1542,7 +1542,12 @@ function loadScriptOnce(src) {
 }
 /* 実写を端末に合わせて軽くする: スマホ・Quest は点を減らす(見た目への効き具合が大きい点から残す) */
 const IS_QUEST = /OculusBrowser|Quest|Pico/i.test(navigator.userAgent);
-const SPLAT_MAX = IS_QUEST ? 200000 : isTouch ? 200000 : Infinity;   // 重さはほぼ点の数に比例する(PCは全部出す)
+const SPLAT_MAX = IS_QUEST ? 150000 : isTouch ? 100000 : Infinity;   // 重さはほぼ点の数に比例する(PCは全部出す)
+// 学校のデモの実写は、スマホ・Quest では軽い版（60万点・約9.5MB）を使う。150万点の版は重すぎて、かくついたりページが読み込み直されたりした（2026/12/4）
+function liteSplatUrl(url) {
+  if (!(IS_QUEST || isTouch) || typeof url !== "string") return url;
+  return url.replace(/(\/demo\/1gokan_(?:hall3|171))\.spz(\?|$)/, "$1_lite.spz$2");
+}
 async function lightenSpz(url) {
   if (typeof DecompressionStream === "undefined") return url;
   const raw = await (await fetch(url)).arrayBuffer();
@@ -1572,6 +1577,7 @@ async function lightenSpz(url) {
 async function loadSplatMesh(url, ext, quiet) {
   await loadScriptOnce(LOADERS_URL);
   if (!quiet) { loadingEl.classList.remove("hide"); loadingText.textContent = "実写データを読み込み中…"; }
+  url = liteSplatUrl(url);
   try { url = await lightenSpz(url); } catch (e) { console.warn("実写を軽くできませんでした", e); }
   const res = await BABYLON.SceneLoader.ImportMeshAsync("", "", url, scene, function (ev) {
     if (!quiet && ev && ev.lengthComputable && ev.total) loadingText.textContent = "実写データを読み込み中… " + Math.round(ev.loaded / ev.total * 100) + "%";
@@ -3258,9 +3264,6 @@ function onXRState(state) {
   const S = BABYLON.WebXRState;
   if (state === S.IN_XR) {
     inXR = true;
-    // VRゴーグルでは実写がとても重く、片目だけ映らないこともあるので、最初は間取りで見せる（メニューの「実写」で切り替えられる）
-    xrPrevMode = viewMode;
-    if (viewMode === "real") setViewMode("plan");
     closePanels(); if (dollMode) exitDoll(); if (tour) endTour(false); if (panoMode) exitPano();
     buildXRMenu(xrMenuParent || null).then(function (menu) {
       if (!xrMenuParent) {   // コントローラーがまだ無いときは目の前に浮かべる
