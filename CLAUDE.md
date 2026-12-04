@@ -14,7 +14,7 @@
 - GitHub: `cs3b-5/vr-homes`（**公開リポジトリ**。秘密は入れない）
 - 公開サイト: https://cs3b-5.github.io/vr-homes/ （main から GitHub Pages で自動公開）
 - 進め方: ブランチを作る → PR → main にマージ（しまの了承済み）。
-- **サイトのファイルを変えたら `sw.js` の `CACHE_NAME` の数字を1つ上げる**（今は `vr-homes-v68`）。上げないと古い画面が出る。
+- **サイトのファイルを変えたら `sw.js` の `CACHE_NAME` の数字を1つ上げる**（今は `vr-homes-v69`）。上げないと古い画面が出る。
 - Lambda（`lambda_function.py`, Python）は **このリポジトリに入っていない**。最新版は AWS のコンソールにある。学校のAWSルートアカウントしかない。
 - Lambda を直すとき: しまが `AWSCode/` にコードを置く（`.gitignore` 済み）→ Claude が直したファイルを作る → しまがコンソールに貼って Deploy。アクセスキーは絶対にコードに書かない。
 
@@ -59,7 +59,7 @@
 - **「実写を見ていると一度トップに戻される」の原因（v66 で直した）**: メモリ不足ではなく、`index.html` の Service Worker の `controllerchange` で読み直していた。版を上げると、前に開いたことのある端末は新しい版に切りかわった瞬間に1回読み直される。Quest は切りかわりに約70秒かかり、ちょうど実写を見ている最中だった（USB でつないで確かめた）。今は「開いて8秒以内で、VRを開いていないとき」だけ読み直す。
 - **VRゴーグルで実写が右目に映らない（v67 で直した）**: Babylon.js 9.29 の実写は目ごとに点を並べ替えるが、毎フレーム左目が先に頼むので右目の番が回らなかった。`vr-viewer.html` の `shareEyeSort` で右目も左目の並べ替えを使う。
 - **Quest の重さ（v68）**: Quest 2 のVRの中で、15万点・画面0.7倍は約12fps、6万点・0.5倍は約24fps（間取りは60fps以上）。重いのは並べ替えでなく、GPU で大きな点を重ねて塗るところ。今は Quest は6万点・0.5倍。試すときは Quest のブラウザの localStorage に `vr_dbg_splatmax`・`vr_dbg_xrscale` を入れると変えられる（使い終わったら消す）。
-- **実写の色（v68）**: Quest の画面は全体に暖色寄り（白黒のパススルーでも赤÷青1.17）で、前の軽い実写（赤÷青1.20）と重なってオレンジに見えた。`tools/spz_whitebalance.mjs` で `*_lite.spz` の白を合わせた（赤÷青 約1.0）。PC 用の150万点の方（1.09）はそのまま。
+- **実写の色（v68）**: Quest の画面は全体に暖色寄り（白黒のパススルーでも赤÷青1.17）で、前の軽い実写（赤÷青1.20）と重なってオレンジに見えた。`tools/spz_whitebalance.mjs` で `*_lite.spz` の白を合わせた（赤÷青 約1.0）。PC 用の150万点の方（1.09）はそのまま。それでもオレンジと言われたので、VRの中で真っ白・灰色を出して測った: 白は (255,247,240)、灰色0.5は (141,124,121)＝R/B 1.17 で、Quest の画面自体が中間の明るさで暖色寄り。v69 から Quest だけ、`lightenSpz` で実写の色に R×0.86・G×0.97 をかけて打ち消している。
 - Quest 2 を USB でつないで調べられる（2026/12/4）: このPCに adb あり（`C:\Users\user\Android\platform-tools`）。`adb forward tcp:9333 localabstract:chrome_devtools_remote` で Quest のブラウザに Playwright の `connectOverCDP` でつながる。`adb exec-out screencap -p` で両目の画面が撮れる。ゴーグルをかぶっていないとブラウザが止まる。
 
 ## ポスター（`poster/`）
