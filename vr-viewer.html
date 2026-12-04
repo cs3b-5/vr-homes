@@ -1406,7 +1406,7 @@ async function setupXR() {
     if (!ok) return;
     // Babylon の右下の小さなVRボタンは、道具のボタンに隠れて見えなかったので使わず、上に大きなボタンを出す
     // ゴーグルの画面は両目ぶんで重いので、少しだけ解像度を下げる(実写がかくかくしないように)
-    xrHelper = await scene.createDefaultXRExperienceAsync({ floorMeshes: floorMeshes, disableDefaultUI: true, outputCanvasOptions: { canvasOptions: { framebufferScaleFactor: dbgNum("vr_dbg_xrscale") || 0.7 } } });
+    xrHelper = await scene.createDefaultXRExperienceAsync({ floorMeshes: floorMeshes, disableDefaultUI: true, outputCanvasOptions: { canvasOptions: { framebufferScaleFactor: dbgNum("vr_dbg_xrscale") || (IS_QUEST ? 0.5 : 0.7) } } });
     if (!xrHelper.baseExperience) return;
     hookXR();
     document.body.classList.add("xr-ok");
@@ -1544,7 +1544,7 @@ function loadScriptOnce(src) {
 const IS_QUEST = /OculusBrowser|Quest|Pico/i.test(navigator.userAgent);
 // 試すとき用: localStorage の vr_dbg_splatmax・vr_dbg_xrscale で点の数・VRの画面の細かさを変えられる（Quest を USB でつないで調べたとき用）
 function dbgNum(k) { try { const v = parseFloat(localStorage.getItem(k)); return v > 0 ? v : null; } catch (e) { return null; } }
-const SPLAT_MAX = dbgNum("vr_dbg_splatmax") || (IS_QUEST ? 150000 : isTouch ? 100000 : Infinity);   // 重さはほぼ点の数に比例する(PCは全部出す)
+const SPLAT_MAX = dbgNum("vr_dbg_splatmax") || (IS_QUEST ? 60000 : isTouch ? 100000 : Infinity);   // 重さはほぼ点の数に比例する(PCは全部出す)。Quest 2 は 15万点で12fps、6万点＋画面0.5倍で約24fps だった（2026/12/4、USB でつないで測った）
 // VRゴーグルで実写が右目に映らない対策（Babylon.js 9.29）: 実写は目ごとに点を並べ替えるが、並べ替えは1つずつしかできず、
 // 毎フレーム左目が先に頼むので右目の番が回ってこない。右目も左目の並べ替えを使う（目の間は6cmなので見た目は同じ。並べ替えも半分になる）
 function shareEyeSort(mesh) {
