@@ -842,7 +842,8 @@ const EN = {
   '募集中': 'Available', '申込あり': 'Application received', '成約済み': 'Rented', '非公開': 'Private', '成約済みも表示': 'Show rented',
   'この物件は成約済みです': 'This home has been rented', 'この物件は非公開です（編集できる人にだけ表示）': 'This home is private (visible to editors only)',
   '通勤・通学先（駅名・学校・会社の住所）': 'Commute to (station, school or office)', '分以内': ' min or less', '時間で探す': 'Search by time', '解除': 'Clear',
-  '場所を調べています…': 'Looking up…', '場所が見つかりませんでした。駅名や住所で入れてください': 'Place not found. Try a station name or address',
+  '場所を調べています…': 'Looking up…', '通勤・通学先（駅名・学校・会社の住所）を入れてから押してください': 'Enter your commute destination (station, school or office address) first',
+'場所が見つかりませんでした。駅名や住所で入れてください': 'Place not found. Try a station name or address',
   'まで': 'to', '分以内の物件（電車は時速30km・乗り換え待ちを足した目安です）': 'min or less (estimate: train ~30 km/h plus waiting)', 'まで約': 'to: about ', '分（目安）': ' min (est.)',
   '周辺施設': 'Nearby', '周辺のお店・学校・病院などを表示': 'Show nearby shops, schools, hospitals…', '周辺の施設を調べています…': 'Searching nearby…',
   'コンビニ': 'Convenience store', 'スーパー': 'Supermarket', '駅': 'Station', '病院・クリニック': 'Hospital / clinic', '学校・保育園': 'School / nursery', '公園': 'Park',
@@ -1166,7 +1167,9 @@ function addCommuteUI() {
     <div class="fx-mini" id="fx-cm-msg"></div>`;
   sb.appendChild(box);
   $('fx-cm-go').onclick = async () => {
-    const q = $('fx-cm-place').value.trim(); if (!q) return;
+    const q = $('fx-cm-place').value.trim();
+    // 空のまま押したときは、何を入れればいいかを出して入力欄へ（前は何も起きなかった）
+    if (!q) { $('fx-cm-msg').textContent = t('通勤・通学先（駅名・学校・会社の住所）を入れてから押してください'); $('fx-cm-place').focus(); return; }
     $('fx-cm-msg').textContent = t('場所を調べています…');
     let c = await geocodeAddress(q);
     if (!c && !/駅$/.test(q)) c = await geocodeAddress(q + '駅');
