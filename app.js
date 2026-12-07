@@ -501,13 +501,15 @@ function removeCachedUser(email){
 async function fetchUsers(){
   if(!AWS_API_URL) return;
   try{
+    // 通行証が無い（ログインしていない・お試し）ときは、サーバーは必ず401を返すので聞かない（コンソールに401のエラーが出ていた）
+    if(!getToken()) throw new Error('未ログイン');
     const res=await fetch(AWS_API_URL+'?action=getUsers');
     if(res.status===401){ setToken(''); throw new Error('未ログインまたはログイン期限切れ'); }
     if(!res.ok) throw new Error('HTTP '+res.status);
     const users=await res.json();
     const awsUsers=users.filter(u=>u.email!==DEMO_USER.email&&u.email!==DEMO_ADMIN.email);
     userStore=[DEMO_USER,DEMO_ADMIN,...awsUsers];
-  }catch(e){ console.warn('ユーザー取得失敗（デモモードで続行）:',e.message); }
+  }catch(e){ if(e.message!=='未ログイン') console.warn('ユーザー取得失敗（デモモードで続行）:',e.message); }
   // AWS取得後、ローカルキャッシュを必ずマージ（データ消失を防ぐ）
   mergeUserCache();
   // サーバー上の最新の権限・グループで自分の情報を更新して、表示を描き直す
