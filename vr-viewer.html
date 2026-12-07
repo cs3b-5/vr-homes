@@ -22,7 +22,8 @@
   #loadingText { font-size: 14px; padding: 0 24px; text-align: center; line-height: 1.7; }
 
   .pill { background: rgba(10,14,26,.62); color: #fff; font-size: 13px; padding: 8px 14px; border-radius: 999px; }
-  #topbar { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); display: flex; align-items: center; gap: 8px; z-index: 12; pointer-events: none; }
+  /* 幅が足りないとき（スマホの縦向き）は2段に折り返す。下のミニマップなどは --tbh（上のボタンの下の位置）に合わせて下げる */
+  #topbar { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; z-index: 12; pointer-events: none; }
   #modeBtn { pointer-events: auto; border: 0; cursor: pointer; font-size: 13px; font-family: inherit; display: none; }
   #alignPanel { position: fixed; right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 20; width: min(330px, calc(100vw - 20px)); background: rgba(255,255,255,.97); color: #0f172a; border-radius: 14px; padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.3); font-size: 12.5px; display: none; }
   #alignPanel.show { display: block; }
@@ -74,13 +75,15 @@
   html.rot90 .tbtn { width: 48px; height: 44px; }
   html.rot90 .tbtn span { font-size: 16px; }
   html.rot90 .panel { bottom: calc(62px + env(safe-area-inset-bottom)) !important; right: calc(10px + env(safe-area-inset-right)) !important; max-height: calc(100vw - 140px) !important; width: min(310px, calc(100vh - 96px)) !important; }
-  html.rot90 .bar { max-width: calc(100vh - 20px); top: calc(56px + env(safe-area-inset-top)); }
+  html.rot90 .bar { max-width: calc(100vh - 20px); top: var(--tbh, calc(56px + env(safe-area-inset-top))); }
   html.rot90 #tagCard { width: min(340px, calc(100vh - 32px)); }
   #rotateHint .ic { font-size: 46px; animation: tilt 1.6s ease-in-out infinite; }
   @keyframes tilt { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
   #title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46vw; min-width: 0; flex-shrink: 1; }
   #topbar .pill { white-space: nowrap; flex-shrink: 0; }
   #topbar #title { flex-shrink: 1; }
+  /* スマホの縦向き: 物件名は残りの幅に収めて（…で切る）、部屋の名前と同じ2段目に並べる */
+  @media (max-width: 560px) { #topbar #title { flex: 1 1 0; } }
   .panel, .bar { box-sizing: border-box; }
   #roomName { margin-left: auto; white-space: nowrap; }
   #roomName:empty, #title:empty { display: none; }
@@ -91,7 +94,7 @@
   #joystick { position: fixed; left: calc(24px + env(safe-area-inset-left)); bottom: calc(24px + env(safe-area-inset-bottom)); width: 120px; height: 120px; border-radius: 50%; background: rgba(10,14,26,.32); border: 2px solid rgba(255,255,255,.8); box-shadow: 0 2px 10px rgba(0,0,0,.25); z-index: 11; display: none; touch-action: none; }
   #stick { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 1px 6px rgba(0,0,0,.35); pointer-events: none; }
   body.touch #joystick { display: block; }
-  body.touch #hint { bottom: auto; top: calc(56px + env(safe-area-inset-top)); }
+  body.touch #hint { bottom: auto; top: var(--tbh, calc(56px + env(safe-area-inset-top))); }
   /* ---- 追加ツール ---- */
   #tools { position: fixed; right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 13; display: none; flex-direction: column; gap: 6px; }
   body.ready #tools { display: flex; }
@@ -108,7 +111,7 @@
     .tbtn span { font-size: 16px; }
     .panel { bottom: calc(62px + env(safe-area-inset-bottom)) !important; right: calc(10px + env(safe-area-inset-right)) !important; max-height: calc(100vh - 140px) !important; }
   }
-  #minimap { position: fixed; top: calc(56px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: 150px; height: 150px; z-index: 11; border-radius: 12px; background: rgba(10,14,26,.55); display: none; cursor: pointer; touch-action: none; }
+  #minimap { position: fixed; top: var(--tbh, calc(56px + env(safe-area-inset-top))); right: calc(10px + env(safe-area-inset-right)); width: 150px; height: 150px; z-index: 11; border-radius: 12px; background: rgba(10,14,26,.55); display: none; cursor: pointer; touch-action: none; }
   body.touch #minimap { width: 118px; height: 118px; }
   #labels { position: fixed; inset: 0; pointer-events: none; z-index: 9; overflow: hidden; }
   .lbl { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; font-size: 12px; }
@@ -122,8 +125,8 @@
   #tagCard.show { display: block; }
   #tagCard h4 { margin: 0 0 6px; font-size: 16px; }
   #tagCard p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.7; white-space: pre-wrap; color: #334155; }
-  .bar { position: fixed; top: calc(56px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 14; display: none; align-items: center; gap: 8px; background: rgba(10,14,26,.8); color: #fff; padding: 7px 8px 7px 14px; border-radius: 999px; font-size: 13px; max-width: calc(100vw - 160px); flex-wrap: wrap; justify-content: center; }
-  body.touch .bar { max-width: calc(100vw - 20px); top: calc(56px + 128px + env(safe-area-inset-top)); }
+  .bar { position: fixed; top: var(--tbh, calc(56px + env(safe-area-inset-top))); left: 50%; transform: translateX(-50%); z-index: 14; display: none; align-items: center; gap: 8px; background: rgba(10,14,26,.8); color: #fff; padding: 7px 8px 7px 14px; border-radius: 999px; font-size: 13px; max-width: calc(100vw - 160px); flex-wrap: wrap; justify-content: center; }
+  body.touch .bar { max-width: calc(100vw - 20px); top: calc(var(--tbh, calc(56px + env(safe-area-inset-top))) + 128px); }
   .bar.show { display: flex; }
   .bar button, .panel button { border: 0; border-radius: 999px; background: #fff; color: #0f172a; font-size: 12px; font-weight: 700; padding: 6px 12px; cursor: pointer; font-family: inherit; }
   .bar button.pri, .panel button.pri { background: #2563eb; color: #fff; }
@@ -184,6 +187,20 @@
   <div id="title" class="pill"></div>
   <div id="roomName" class="pill"></div>
 </div>
+<script>
+// 上のボタンが2段になったら、ミニマップ・ヒント・上に出るバーをその下に下げる（1段のときは前と同じ 56px）
+(function () {
+  var tb = document.getElementById('topbar'), root = document.documentElement;
+  function fit() {
+    if (!tb.offsetHeight) return;   // スマホVRなどで隠れているときはそのまま
+    var b = tb.offsetTop + tb.offsetHeight + 14;   // offset は画面ごと回したとき（rot90）も回す前の値になる
+    if (b > 60) root.style.setProperty('--tbh', b + 'px'); else root.style.removeProperty('--tbh');
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(tb);
+  window.addEventListener('resize', fit);
+  fit();
+})();
+</script>
 <div id="hint" class="pill"></div>
 <button id="cbExit" type="button">✕ スマホVRをやめる</button>
 <div id="cbHelp"><div><b>スマホVR</b>画面をタップすると歩く<br>もう一度タップで止まる</div><div><b>スマホVR</b>画面をタップすると歩く<br>もう一度タップで止まる</div></div>
