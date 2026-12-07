@@ -191,7 +191,9 @@ body{font-family:'Zen Kaku Gothic New',-apple-system,BlinkMacSystemFont,'Hiragin
 
 /* ─── やどかりんに相談（チャット）─── */
 .he-ask-cta{display:flex;justify-content:center;margin-top:6px}
-.ykc-fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:4px;padding:4px 16px 4px 4px;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;box-shadow:0 5px 0 var(--ink);cursor:pointer;font:inherit;font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:15px;transition:transform .12s,box-shadow .12s}
+.ykc-fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:4px;padding:4px 16px 4px 4px;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;box-shadow:0 5px 0 var(--ink);cursor:pointer;font:inherit;font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:15px;transition:transform .12s,box-shadow .12s,opacity .15s}
+/* 検索の欄にかぶるときは隠す（features.js の heFabDodge） */
+.ykc-fab.ykc-fab-away{opacity:0;pointer-events:none}
 .ykc-fab:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--ink)}
 .ykc-fab:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 .ykc-fab svg{width:52px;height:52px}

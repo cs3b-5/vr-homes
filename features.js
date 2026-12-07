@@ -2736,9 +2736,20 @@ function heFabDodge() {
     if (st) { const r = st.getBoundingClientRect(); const bandTop = r.bottom - 150; if (r.bottom > vh - 90 && bandTop < vh) lift = Math.max(0, vh - bandTop + 8 - 16); }
   }
   fab.style.transform = lift ? `translateY(-${lift}px)` : '';
+  // 検索の欄にかぶるときは隠す（PC の最初の画面で「さがす」ボタンの上に乗って、押すと相談が開いてしまったため）
+  const sb = document.querySelector('#he-search .search-bar');
+  let away = false;
+  if (sb) {
+    const a = sb.getBoundingClientRect(), f = fab.getBoundingClientRect();
+    away = a.width > 0 && f.width > 0 && f.left < a.right && f.right > a.left && f.top < a.bottom && f.bottom > a.top;
+  }
+  fab.classList.toggle('ykc-fab-away', away);
 }
 let heFabRaf = 0;
 ['scroll', 'resize'].forEach(ev => window.addEventListener(ev, () => { cancelAnimationFrame(heFabRaf); heFabRaf = requestAnimationFrame(heFabDodge); }, { passive: true }));
+// 詳細条件を開いたときなど、検索の欄の高さが変わったときも確かめ直す
+if ('ResizeObserver' in window) { const sb0 = document.querySelector('#he-search .search-bar'); if (sb0) new ResizeObserver(() => heFabDodge()).observe(sb0); }
+window.addEventListener('load', () => setTimeout(heFabDodge, 100));
 // 上のタブの高さを測って、各画面のヘッダーをその真下にぴったり固定する（すき間・潜りこみをなくす）
 function fitStickyNav() {
   const tb = document.querySelector('.tab-bar'); if (!tb) return;
