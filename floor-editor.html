@@ -3641,7 +3641,8 @@ window.addEventListener('message', e => {
     if (msg.type === 'vr-viewer-close') closeWalk();
     return;
   }
-  // 親ページから
+  // 親ページから（親のウィンドウから来たものだけ受け取る）
+  if (e.source !== window.parent || window.parent === window) return;
   if (msg.type === 'vr-editor-gen-result') { genDone(msg, msg.error); return; }
   if (msg.type === 'init') {
     embedded = true; showEmbedButtons();
