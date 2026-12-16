@@ -3381,6 +3381,8 @@ window.loadPlan = function (plan, propName) { return startWith(plan, propName).c
 window.addEventListener("message", function (e) {
   const msg = e.data;
   if (!msg || typeof msg !== "object") return;
+  // 親のウィンドウ（サイト・間取りエディタ）から来たものだけ受け取る
+  if (!isEmbedded || e.source !== window.parent) return;
   if (HERO) {
     if (msg.type === "vr-hero-init") { gotInit = true; startHero(msg.data).catch(fail); }
     if (msg.type === "vr-hero-run") heroRun(!!msg.on);

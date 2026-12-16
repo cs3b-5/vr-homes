@@ -76,6 +76,28 @@ let pdSliderIdx = 0;
 let pdCurrentId = null;
 
 let PROPS      = [];
+
+/* サーバーなどから受け取った文字を、画面に入れても安全な形にする（二重の守り。表示する所でも escapeHtml を通す）
+   ・ふつうの文字: < > " ' & ` を全角にする（名前・物件名などに入っていても、ただの文字として出る）
+   ・URL（キーの名前が url / ～URL / ～URLs）: https・data:image・blob・サイトの中のファイルだけ残す */
+const _SAFE_MAP={'<':'＜','>':'＞','"':'”',"'":'’','&':'＆','`':'｀'};
+function safeText(s){ return typeof s==='string'?s.replace(/[<>"'&`]/g,c=>_SAFE_MAP[c]):s; }
+function safeUrl(s){
+  if(typeof s!=='string'||!s) return s;
+  if(/[\s"'()<>`\\]|&[#a-zA-Z0-9]+;/.test(s)) return '';
+  return /^(https:\/\/|data:image\/|blob:|demo\/|\.\/|img\/)/i.test(s)?s:'';
+}
+function safeDeep(o,isUrl,depth){
+  depth=depth||0; if(depth>12||o==null) return o;
+  if(typeof o==='string') return isUrl?safeUrl(o):safeText(o);
+  if(Array.isArray(o)){ for(let i=0;i<o.length;i++) o[i]=safeDeep(o[i],isUrl,depth+1); return o; }
+  if(typeof o==='object'){ for(const k of Object.keys(o)) o[k]=safeDeep(o[k],/^url$|URLs?$/i.test(k),depth+1); return o; }
+  return o;
+}
+/* 物件の一覧: 文字を安全にして、id が数字でないもの（onclick に入れると危ない）は外す */
+function cleanProps(a){ return safeDeep(Array.isArray(a)?a:[]).filter(p=>p&&typeof p==='object'&&/^\d+$/.test(String(p.id))); }
+/* onclick="f(...)" の中に値を入れるとき用（JSの文字列にしてから HTML 用にする） */
+function jsArg(v){ return escapeHtml(JSON.stringify(String(v==null?'':v))); }
 let favs       = new Set();
 let nextPropId = 1;
 let viewHistory= [];
@@ -195,7 +217,7 @@ function buildAdvFilterHTML() {
     <div class="filter-sec">
       <div class="filter-sec-title"><i class="ti ti-layout" style="font-size:12px"></i> 間取り</div>
       <div class="filter-tag-wrap">
-        ${madoriList.map(m=>`<span class="ftag" onclick="toggleFtag(this,'madori','${m}')">${m}</span>`).join('')}
+        ${madoriList.map(m=>`<span class="ftag" onclick="toggleFtag(this,'madori',${jsArg(m)})">${escapeHtml(m)}</span>`).join('')}
       </div>
     </div>
     <div class="filter-sec">
@@ -219,13 +241,13 @@ function buildAdvFilterHTML() {
     <div class="filter-sec">
       <div class="filter-sec-title"><i class="ti ti-building" style="font-size:12px"></i> 物件種別</div>
       <div class="filter-tag-wrap">
-        ${types.map(t=>`<span class="ftag" onclick="toggleFtag(this,'types','${t}')">${t}</span>`).join('')}
+        ${types.map(t=>`<span class="ftag" onclick="toggleFtag(this,'types',${jsArg(t)})">${escapeHtml(t)}</span>`).join('')}
       </div>
     </div>
     <div class="filter-sec">
       <div class="filter-sec-title"><i class="ti ti-home-2" style="font-size:12px"></i> 設備・条件</div>
       <div class="filter-tag-wrap">
-        ${features.map(f=>`<span class="ftag" onclick="toggleFtag(this,'features','${f}')">${f}</span>`).join('')}
+        ${features.map(f=>`<span class="ftag" onclick="toggleFtag(this,'features',${jsArg(f)})">${escapeHtml(f)}</span>`).join('')}
       </div>
     </div>`;
 }
@@ -252,7 +274,7 @@ function buildMapFilterHTML() {
             onkeydown="if(event.key==='Enter'){applyMapFilters();}">
           <button class="btn btn-sm" style="font-size:10px;padding:4px 8px;flex-shrink:0" onclick="applyMapMadoriText()">追加</button>
         </div>
-        ${madoriList.map(m=>`<span class="ftag" onclick="toggleFtag(this,'madori','${m}')">${m}</span>`).join('')}
+        ${madoriList.map(m=>`<span class="ftag" onclick="toggleFtag(this,'madori',${jsArg(m)})">${escapeHtml(m)}</span>`).join('')}
       </div>
     </details>
     <details class="map-filter-details">
@@ -275,13 +297,13 @@ function buildMapFilterHTML() {
     <details class="map-filter-details">
       <summary>物件種別</summary>
       <div class="ftag-wrap">
-        ${types.map(t=>`<span class="ftag" onclick="toggleFtag(this,'types','${t}')">${t}</span>`).join('')}
+        ${types.map(t=>`<span class="ftag" onclick="toggleFtag(this,'types',${jsArg(t)})">${escapeHtml(t)}</span>`).join('')}
       </div>
     </details>
     <details class="map-filter-details">
       <summary>設備・条件</summary>
       <div class="ftag-wrap">
-        ${features.slice(0,14).map(f=>`<span class="ftag" onclick="toggleFtag(this,'features','${f}')">${f}</span>`).join('')}
+        ${features.slice(0,14).map(f=>`<span class="ftag" onclick="toggleFtag(this,'features',${jsArg(f)})">${escapeHtml(f)}</span>`).join('')}
       </div>
     </details>
     <div style="padding:10px 14px;display:flex;gap:6px">
@@ -310,7 +332,7 @@ function rebuildTypeSelect() {
   const sel = document.getElementById('af-type');
   if (!sel) return;
   const cur = sel.value;
-  sel.innerHTML = fieldDefs.types.map(t=>`<option${t===cur?' selected':''}>${t}</option>`).join('');
+  sel.innerHTML = fieldDefs.types.map(t=>`<option${t===cur?' selected':''}>${escapeHtml(t)}</option>`).join('');
 }
 
 /* ══════════════════════════════════════
@@ -331,7 +353,7 @@ function renderFieldList(key, containerId) {
   }
   el.innerHTML = items.map((item, i) => `
     <div class="field-item-card">
-      <div class="field-item-label" id="field-label-${key}-${i}">${item}</div>
+      <div class="field-item-label" id="field-label-${key}-${i}">${escapeHtml(item)}</div>
       <div class="field-item-actions">
         <button class="btn btn-sm" style="font-size:10px;padding:3px 9px" onclick="startEditField('${key}',${i})">
           <i class="ti ti-pencil"></i>
@@ -512,6 +534,7 @@ async function fetchUsers(){
   }catch(e){ if(e.message!=='未ログイン') console.warn('ユーザー取得失敗（デモモードで続行）:',e.message); }
   // AWS取得後、ローカルキャッシュを必ずマージ（データ消失を防ぐ）
   mergeUserCache();
+  safeDeep(userStore);
   // サーバー上の最新の権限・グループで自分の情報を更新して、表示を描き直す
   if(currentUser){ const me=userStore.find(u=>u.email===currentUser.email); if(me && me!==currentUser){ ['role','active','groupId','groupName','groupOwner','adUnlocked'].forEach(k=>{ if(me[k]!==undefined) currentUser[k]=me[k]; }); } try{ applyRoleUI(); }catch(e){} }
   refreshPermissionViews();
@@ -1348,6 +1371,7 @@ window.demoLogin=demoLogin;
 
 /* ログイン成功後の共通処理（新規ログイン・セッション復元で共用） */
 function _enterApp(user){
+  safeDeep(user);
   isLoggedIn=true;currentUser=user;
   favs=new Set(Array.isArray(user.favs)?user.favs:[]);
   viewHistory=(user.history||[]).map(h=>({...h,time:new Date(h.time)}));
@@ -1598,8 +1622,8 @@ function renderFavorites(){
       </div>
       <div style="flex:1;min-width:0">
         <div style="font-size:14px;font-weight:700;margin-bottom:3px;color:var(--navy)">${escapeHtml(p.name)}</div>
-        <div style="font-size:12px;color:#64748b;margin-bottom:4px">¥${Number(p.price).toLocaleString()} / ${p.madori} / ${p.size}㎡</div>
-        <div style="font-size:11px;color:#94a3b8">${p.station||''}${p.walkMin?' 徒歩'+p.walkMin+'分':''}</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:4px">¥${Number(p.price).toLocaleString()} / ${escapeHtml(p.madori)} / ${escapeHtml(p.size)}㎡</div>
+        <div style="font-size:11px;color:#94a3b8">${escapeHtml(p.station||'')}${p.walkMin?' 徒歩'+p.walkMin+'分':''}</div>
       </div>
       <button class="btn btn-sm fx-fav-off" style="flex-shrink:0" title="お気に入りから外す" aria-label="お気に入りから外す" onclick="event.stopPropagation();toggleFav(${p.id},null)">
         <i class="ti ti-heart-filled"></i><span>外す</span>
@@ -1632,8 +1656,8 @@ function renderHistory(){
   container.innerHTML=`<div class="card" style="padding:0;overflow:hidden">
     ${viewHistory.map(h=>`<div class="hist-item" style="cursor:pointer" onclick="showPropDetail(${h.id})">
       <div style="flex:1;min-width:0">
-        <div style="font-size:13px;font-weight:600;margin-bottom:2px;color:var(--navy)">${h.name}</div>
-        <div style="font-size:11px;color:#64748b">${h.area||''} / ${h.madori||''}</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:2px;color:var(--navy)">${escapeHtml(h.name)}</div>
+        <div style="font-size:11px;color:#64748b">${escapeHtml(h.area||'')} / ${escapeHtml(h.madori||'')}</div>
       </div>
       <div style="font-size:11px;color:#94a3b8;flex-shrink:0;margin-left:8px">${formatTimeAgo(h.time)}</div>
     </div>`).join('')}
@@ -1654,13 +1678,13 @@ function renderUserTable(){
     .filter(u=>!q||(u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q)))
     .filter(u=>!f||u.role===f);
   tbody.innerHTML=list.map(u=>`<div class="admin-table-row" style="grid-template-columns:1.5fr 2fr 1fr 1fr 1fr">
-    <span style="font-weight:600;color:var(--navy)">${u.name}</span>
-    <span style="color:#64748b;font-size:11px">${u.email}</span>
+    <span style="font-weight:600;color:var(--navy)">${escapeHtml(u.name)}</span>
+    <span style="color:#64748b;font-size:11px">${escapeHtml(u.email)}</span>
     <span>${roleLabel(u.role)}</span>
     <span><span class="tag ${u.active?'tg':'tr'}" style="font-size:9px">${u.active?'有効':'停止中'}</span></span>
     <span style="display:flex;gap:4px">
-      <button class="btn btn-sm" style="font-size:10px;padding:3px 8px" title="詳細" onclick="showUserDetail('${u.email}')"><i class="ti ti-info-circle"></i></button>
-      ${canManageUser(u)?`<button class="btn btn-sm" style="font-size:10px;padding:3px 8px" title="${u.active?'利用停止する':'利用を再開する'}" onclick="confirmToggleActive('${u.email}')"><i class="ti ti-${u.active?'ban':'check'}" style="color:var(--${u.active?'amber':'green'})"></i></button>`:''}
+      <button class="btn btn-sm" style="font-size:10px;padding:3px 8px" title="詳細" onclick="showUserDetail(${jsArg(u.email)})"><i class="ti ti-info-circle"></i></button>
+      ${canManageUser(u)?`<button class="btn btn-sm" style="font-size:10px;padding:3px 8px" title="${u.active?'利用停止する':'利用を再開する'}" onclick="confirmToggleActive(${jsArg(u.email)})"><i class="ti ti-${u.active?'ban':'check'}" style="color:var(--${u.active?'amber':'green'})"></i></button>`:''}
     </span>
   </div>`).join('')||'<div style="padding:14px;font-size:13px;color:#94a3b8;text-align:center">該当するユーザーはいません</div>';
 }
@@ -1671,13 +1695,13 @@ function renderMasterUserTable(){
   const tbody=document.getElementById('master-user-table-body');if(!tbody) return;
   const list=realUsers().filter(u=>!q||(u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q))).filter(u=>!f||u.role===f);
   tbody.innerHTML=list.map(u=>`<div class="admin-table-row" style="grid-template-columns:1.5fr 2fr 1fr 1fr 1fr">
-    <span style="font-weight:600;color:var(--navy)">${u.name}${u.role==='master'?'<span class="master-badge" style="font-size:9px;margin-left:4px"><i class="ti ti-crown" style="font-size:9px"></i></span>':''}</span>
-    <span style="color:#64748b;font-size:11px">${u.email}</span>
+    <span style="font-weight:600;color:var(--navy)">${escapeHtml(u.name)}${u.role==='master'?'<span class="master-badge" style="font-size:9px;margin-left:4px"><i class="ti ti-crown" style="font-size:9px"></i></span>':''}</span>
+    <span style="color:#64748b;font-size:11px">${escapeHtml(u.email)}</span>
     <span>${roleLabel(u.role)}</span>
     <span><span class="tag ${u.active?'tg':'tr'}" style="font-size:9px">${u.active?'有効':'停止中'}</span></span>
     <span style="display:flex;gap:4px">
-      <button class="btn btn-sm" style="font-size:10px;padding:3px 8px" onclick="showUserDetail('${u.email}')"><i class="ti ti-info-circle"></i></button>
-      ${canManageUser(u)?`<button class="btn btn-sm" style="font-size:10px;padding:3px 8px" title="${u.active?'利用停止する':'利用を再開する'}" onclick="confirmToggleActive('${u.email}')">${u.active?'<i class="ti ti-ban" style="color:var(--amber)"></i>':'<i class="ti ti-check" style="color:var(--green)"></i>'}</button>`:''}
+      <button class="btn btn-sm" style="font-size:10px;padding:3px 8px" onclick="showUserDetail(${jsArg(u.email)})"><i class="ti ti-info-circle"></i></button>
+      ${canManageUser(u)?`<button class="btn btn-sm" style="font-size:10px;padding:3px 8px" title="${u.active?'利用停止する':'利用を再開する'}" onclick="confirmToggleActive(${jsArg(u.email)})">${u.active?'<i class="ti ti-ban" style="color:var(--amber)"></i>':'<i class="ti ti-check" style="color:var(--green)"></i>'}</button>`:''}
     </span>
   </div>`).join('')||'<div style="padding:14px;font-size:13px;color:#94a3b8;text-align:center">該当するユーザーはいません</div>';
 }
@@ -1726,8 +1750,8 @@ function showUserDetail(email){
       <div class="avatar" style="margin:0 auto 10px;pointer-events:none;${u.photoURL?'background-image:url('+u.photoURL+');background-size:cover;background-position:center':''}">
         ${u.photoURL?'':u.name.charAt(0)}
       </div>
-      <div style="font-size:17px;font-weight:800;color:var(--navy)">${u.name}</div>
-      <div style="font-size:12px;color:#64748b;margin-top:4px">${u.email}</div>
+      <div style="font-size:17px;font-weight:800;color:var(--navy)">${escapeHtml(u.name)}</div>
+      <div style="font-size:12px;color:#64748b;margin-top:4px">${escapeHtml(u.email)}</div>
       <div style="margin-top:8px">${roleLabel(u.role)}</div>
     </div>
     ${isMaster()?`<div style="background:var(--gold-l);border:1px solid var(--gold-border,#f0d070);border-radius:var(--r-md);padding:14px;margin-bottom:12px">
@@ -1735,7 +1759,7 @@ function showUserDetail(email){
       <div style="display:grid;gap:7px;font-size:12px">
         ${[['メール',u.email],['ロール',u.role],['状態',u.active?'有効':'停止中'],
            ['グループ',u.groupName?u.groupName+'（'+u.groupId+'）':'未所属']].map(([l,v])=>`
-        <div style="display:flex;justify-content:space-between"><span style="color:#64748b">${l}</span><span style="font-weight:600">${v}</span></div>`).join('')}
+        <div style="display:flex;justify-content:space-between"><span style="color:#64748b">${escapeHtml(l)}</span><span style="font-weight:600">${escapeHtml(v)}</span></div>`).join('')}
         <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px dashed rgba(0,0,0,.08)">
           <span style="color:#64748b">パスワード</span>
           <span style="font-size:11px;color:#94a3b8"><i class="ti ti-lock"></i> 暗号化されています</span>
@@ -1748,7 +1772,7 @@ function showUserDetail(email){
       <input class="finput" id="ud-mail-subject" placeholder="件名" style="font-size:12px;margin-bottom:6px">
       <textarea class="finput" id="ud-mail-body" rows="3" placeholder="本文" style="font-size:12px;resize:vertical;margin-bottom:8px"></textarea>
       <div id="ud-mail-status" style="display:none;font-size:11px;margin-bottom:6px"></div>
-      <button class="btn btn-p btn-sm" style="width:100%;justify-content:center" onclick="sendMailToUser('${email}')">
+      <button class="btn btn-p btn-sm" style="width:100%;justify-content:center" onclick="sendMailToUser(${jsArg(email)})">
         <i class="ti ti-send"></i> 送信する
       </button>
     </div>
@@ -1759,10 +1783,10 @@ function showUserDetail(email){
           <option value="user" ${u.role==='user'?'selected':''}>一般ユーザー</option>
           <option value="admin" ${u.role==='admin'?'selected':''}>管理者</option>
         </select>
-        <button class="btn btn-sm" onclick="changeRoleFromDetail('${email}')">変更</button>
+        <button class="btn btn-sm" onclick="changeRoleFromDetail(${jsArg(email)})">変更</button>
       </div>
     </div>`:''}
-    ${canManageUser(u)?`<button class="btn" style="width:100%;justify-content:center;padding:10px;color:${u.active?'var(--amber)':'var(--green)'}" onclick="confirmToggleActive('${email}')">
+    ${canManageUser(u)?`<button class="btn" style="width:100%;justify-content:center;padding:10px;color:${u.active?'var(--amber)':'var(--green)'}" onclick="confirmToggleActive(${jsArg(email)})">
       <i class="ti ${u.active?'ti-ban':'ti-check'}"></i> ${u.active?'利用停止にする':'利用を再開する'}
     </button>
     <p style="font-size:11px;color:#94a3b8;margin-top:8px;line-height:1.6">アカウントの削除（退会）は本人がマイページから行います。パスワードを忘れたときは、本人がログイン画面から再設定します。</p>`:''}`;
@@ -1885,10 +1909,10 @@ function changeRoleFromDetail(email){
 function renderRoleTable(){
   const tbody=document.getElementById('role-table-body');if(!tbody) return;
   tbody.innerHTML=realUsers().filter(u=>u.role!=='master').map(u=>`<div class="admin-table-row" style="grid-template-columns:1.5fr 2fr 1fr 1fr">
-    <span style="font-weight:600;color:var(--navy)">${u.name}</span>
-    <span style="color:#64748b;font-size:11px">${u.email}</span>
+    <span style="font-weight:600;color:var(--navy)">${escapeHtml(u.name)}</span>
+    <span style="color:#64748b;font-size:11px">${escapeHtml(u.email)}</span>
     <span>${roleLabel(u.role)}</span>
-    <span><select class="finput" style="padding:4px 8px;font-size:11px;width:auto" onchange="quickSetRole('${u.email}',this.value)">
+    <span><select class="finput" style="padding:4px 8px;font-size:11px;width:auto" onchange="quickSetRole(${jsArg(u.email)},this.value)">
       <option value="user" ${u.role==='user'?'selected':''}>一般</option>
       <option value="admin" ${u.role==='admin'?'selected':''}>管理者</option>
     </select></span>
@@ -2113,13 +2137,13 @@ function addMapMarker(prop){
 /* ポップアップHTMLを必要時に生成（写真も開いた時だけ遅延読み込み） */
 function buildMarkerPopup(prop){
   const photos=prop.photoURLs||[];
-  const photoHTML=photos[0]?`<img src="${photos[0]}" loading="lazy" style="width:100%;height:60px;object-fit:cover;border-radius:6px;margin-bottom:6px">`:'';
-  const feats=(prop.features||[]).slice(0,3).map(t=>`<span style="background:#dbeafe;color:#1d4ed8;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:600">${t}</span>`).join(' ');
+  const photoHTML=photos[0]?`<img src="${escapeHtml(photos[0])}" loading="lazy" style="width:100%;height:60px;object-fit:cover;border-radius:6px;margin-bottom:6px">`:'';
+  const feats=(prop.features||[]).slice(0,3).map(t=>`<span style="background:#dbeafe;color:#1d4ed8;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:600">${escapeHtml(t)}</span>`).join(' ');
   return `<div style="min-width:210px;font-family:-apple-system,sans-serif;cursor:pointer" onclick="showPropDetail(${prop.id})">
       ${photoHTML}
-      <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:3px">${prop.name}</div>
+      <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:3px">${escapeHtml(prop.name)}</div>
       <div style="font-size:12px;color:#2563eb;font-weight:700;margin-bottom:3px">¥${Number(prop.price).toLocaleString()}/月</div>
-      <div style="font-size:11px;color:#64748b;margin-bottom:5px">${prop.madori} / ${prop.size}㎡ / ${prop.station||''}駅 徒歩${prop.walkMin||'?'}分</div>
+      <div style="font-size:11px;color:#64748b;margin-bottom:5px">${escapeHtml(prop.madori)} / ${escapeHtml(prop.size)}㎡ / ${escapeHtml(prop.station||'')}駅 徒歩${prop.walkMin||'?'}分</div>
       <div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:6px">${feats}</div>
       <div style="font-size:11px;color:#2563eb;font-weight:600">クリックして詳細を見る →</div>
     </div>`;
@@ -2155,9 +2179,9 @@ function renderMapSidebar(){
     const divider=(inViewCount>0&&i===inViewCount)?`<div style="font-size:10px;color:#94a3b8;padding:8px 4px 4px;border-top:1px dashed var(--border);margin-top:4px">― 表示範囲外の物件 ―</div>`:'';
     const inViewMark=(i<inViewCount)?`<span style="font-size:9px;background:#dbeafe;color:#1d4ed8;padding:1px 5px;border-radius:3px;margin-left:4px">表示中</span>`:'';
     return `${divider}<div class="result-item${i===0?' on':''}${hasLoc?'':' no-loc'}" data-prop-id="${p.id}" onclick="focusMapPin(${p.id})">
-      <div style="font-size:12px;font-weight:600;color:var(--navy)">${p.name}${inViewMark}${locBadge}</div>
-      <div style="font-size:11px;color:#64748b;margin:2px 0">¥${Number(p.price).toLocaleString()} / ${p.madori} / ${p.size}㎡</div>
-      <div style="font-size:11px;color:#64748b">${p.station||''}駅 徒歩${p.walkMin||'?'}分</div>
+      <div style="font-size:12px;font-weight:600;color:var(--navy)">${escapeHtml(p.name)}${inViewMark}${locBadge}</div>
+      <div style="font-size:11px;color:#64748b;margin:2px 0">¥${Number(p.price).toLocaleString()} / ${escapeHtml(p.madori)} / ${escapeHtml(p.size)}㎡</div>
+      <div style="font-size:11px;color:#64748b">${escapeHtml(p.station||'')}駅 徒歩${p.walkMin||'?'}分</div>
     </div>`;
   }).join(''):'<div style="padding:14px;font-size:12px;color:#94a3b8;text-align:center">条件に合う物件が見つかりません</div>';
   const cnt=document.getElementById('map-count');
@@ -2500,6 +2524,7 @@ async function fetchAndRenderProps(){
     const data=await res.json();
     if(seq!==_propsSeq) return;
     PROPS=Array.isArray(data)?data:(data.items||data.properties||data.body||[]);
+    PROPS=cleanProps(PROPS);
     PROPS.forEach(p=>{if(!p.photoURLs) p.photoURLs=p.photoURL?[p.photoURL]:[];if(!p.features) p.features=p.tags||[];});
     showDataSourceBadge('AWS');
   }catch(e){
@@ -2578,7 +2603,7 @@ async function fetchMessages(email){
       const res=await fetch(AWS_API_URL+'?action=getMessages&email='+encodeURIComponent(email));
       if(res.ok){
         const list=await res.json();
-        if(Array.isArray(list)){ _inboxCache=list; return list; }
+        if(Array.isArray(list)){ _inboxCache=safeDeep(list); return list; }
       }
     }catch(e){ console.warn('受信箱取得失敗:',e.message); }
   }
@@ -2723,13 +2748,13 @@ async function renderInbox(){
   container.innerHTML=msgs.map(m=>`
     <div class="card" style="margin-bottom:10px;padding:16px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
-        <div style="font-size:13px;font-weight:700;color:var(--navy)">${m.subject}</div>
+        <div style="font-size:13px;font-weight:700;color:var(--navy)">${escapeHtml(m.subject)}</div>
         <div style="font-size:11px;color:#94a3b8;flex-shrink:0;margin-left:8px">${m.time?formatTimeAgo(new Date(m.time)):''}</div>
       </div>
       <div style="font-size:12px;color:#64748b;margin-bottom:8px">
         <i class="ti ti-user"></i> ${escapeHtml(m.fromName||'不明')}
       </div>
-      <div style="font-size:13px;color:var(--navy);line-height:1.7;white-space:pre-wrap;background:var(--surface2);border-radius:8px;padding:12px">${m.body||''}</div>
+      <div style="font-size:13px;color:var(--navy);line-height:1.7;white-space:pre-wrap;background:var(--surface2);border-radius:8px;padding:12px">${escapeHtml(m.body||'')}</div>
     </div>`).join('');
 }
 
@@ -2769,7 +2794,7 @@ function showToast(message,type='info',duration=3500){
   const el=document.createElement('div');
   el.className=`toast ${type}`;
   const icons={info:'ti-info-circle',success:'ti-check',warn:'ti-alert-triangle',error:'ti-x'};
-  el.innerHTML=`<i class="ti ${icons[type]||icons.info}" style="font-size:16px;flex-shrink:0"></i><span>${message}</span>`;
+  el.innerHTML=`<i class="ti ${icons[type]||icons.info}" style="font-size:16px;flex-shrink:0"></i><span>${escapeHtml(message)}</span>`;
   host.appendChild(el);
   setTimeout(()=>{el.style.transition='opacity .3s,transform .3s';el.style.opacity='0';el.style.transform='translateX(20px)';setTimeout(()=>el.remove(),300);},duration);
 }
@@ -2812,7 +2837,7 @@ function renderCards(){
   grid.innerHTML=pageProps.map(p=>{
     const isFav=favs.has(p.id);
     const photos=p.photoURLs||[];
-    const photoStyle=photos[0]?`background-image:url(${photos[0]});background-size:cover;background-position:center;`:'';
+    const photoStyle=photos[0]?`background-image:url(${escapeHtml(photos[0])});background-size:cover;background-position:center;`:'';
     const features=p.features||p.tags||[];
     return `<div class="prop-card" onclick="showPropDetail(${p.id})">
       <div class="prop-img" style="${photoStyle}">
@@ -2825,15 +2850,15 @@ function renderCards(){
       </div>
       <div class="prop-body">
         <div class="prop-price">¥${Number(p.price).toLocaleString()}<span class="prop-price-sub">/月</span></div>
-        <div class="prop-name">${p.name}</div>
+        <div class="prop-name">${escapeHtml(p.name)}</div>
         <div class="prop-loc"><i class="ti ti-map-pin"></i>${p.station||p.area||''}${p.walkMin?' 徒歩'+p.walkMin+'分':''}</div>
         <div class="prop-tags">
-          <span class="tag tg">${p.madori||''}</span>
-          ${features.slice(0,2).map(t=>`<span class="tag tgr">${t}</span>`).join('')}
+          <span class="tag tg">${escapeHtml(p.madori||'')}</span>
+          ${features.slice(0,2).map(t=>`<span class="tag tgr">${escapeHtml(t)}</span>`).join('')}
         </div>
       </div>
       <div class="prop-footer">
-        <span class="prop-area">${p.size||'−'}㎡ / ${p.type||''}</span>
+        <span class="prop-area">${escapeHtml(p.size||'−')}㎡ / ${escapeHtml(p.type||'')}</span>
         <span class="tag tb" style="font-size:9px">VR対応</span>
       </div>
     </div>`;
@@ -2907,14 +2932,14 @@ function renderAdminPropTable(){
   if(!list.length){tbody.innerHTML=`<div style="padding:16px;text-align:center;color:#94a3b8;font-size:13px">${PROPS.some(p=>canEditProp(p))||all||q?'条件に合う物件がありません':'まだ物件がありません。「物件を追加」から登録できます'}</div>`;return;}
   tbody.innerHTML=list.map(p=>{
     const canEdit=canEditProp(p);
-    const ownerLabel=p.ownerName?`<span style="font-size:10px;color:#94a3b8">投稿: ${p.ownerName}</span>`:'';
+    const ownerLabel=p.ownerName?`<span style="font-size:10px;color:#94a3b8">投稿: ${escapeHtml(p.ownerName)}</span>`:'';
     const editBtns=canEdit?`
       <button class="btn btn-sm" style="font-size:10px;padding:3px 8px;color:var(--blue)" onclick="startEditProp(${p.id})"><i class="ti ti-pencil"></i></button>
       <button class="btn btn-sm" style="font-size:10px;padding:3px 8px;color:var(--red)" onclick="if(confirm('削除しますか？')) deleteProp(${p.id})"><i class="ti ti-trash"></i></button>`
       :`<span style="font-size:10px;color:#cbd5e1;padding:3px 8px" title="編集権限がありません"><i class="ti ti-lock"></i></span>`;
     return `<div class="admin-table-row" style="grid-template-columns:2fr 1fr 1fr 130px">
-    <span style="font-weight:700;color:var(--navy)">${p.name}${p.floorplanData?'<span class="tag tb" style="font-size:9px;margin-left:4px">VR</span>':''}${p.splatURL?'<span class="tag tb" style="font-size:9px;margin-left:4px">実写</span>':''}<br>${ownerLabel}</span>
-    <span style="color:#64748b">${p.area}</span>
+    <span style="font-weight:700;color:var(--navy)">${escapeHtml(p.name)}${p.floorplanData?'<span class="tag tb" style="font-size:9px;margin-left:4px">VR</span>':''}${p.splatURL?'<span class="tag tb" style="font-size:9px;margin-left:4px">実写</span>':''}<br>${ownerLabel}</span>
+    <span style="color:#64748b">${escapeHtml(p.area)}</span>
     <span style="color:var(--blue);font-weight:700">¥${Number(p.price).toLocaleString()}</span>
     <span style="display:flex;gap:5px">
       <button class="btn btn-sm" style="font-size:10px;padding:3px 8px" onclick="showPropDetail(${p.id})"><i class="ti ti-eye"></i></button>
@@ -3065,7 +3090,7 @@ function startPolling(){
       const changed=startPolling._last!==undefined && sig!==startPolling._last;
       startPolling._last=sig;
       if(editingPropId==null && (changed || np.length!==PROPS.length)){
-        PROPS=np;PROPS.forEach(p=>{if(!p.photoURLs) p.photoURLs=[];if(!p.features) p.features=p.tags||[];});
+        PROPS=cleanProps(np);PROPS.forEach(p=>{if(!p.photoURLs) p.photoURLs=[];if(!p.features) p.features=p.tags||[];});
         renderCards();renderAdminPropTable();updateResultsCount();showDataSourceBadge('AWS');
       }
     }catch(_){}
@@ -3099,7 +3124,7 @@ function renderPropDetail(prop){
   const photos=prop.photoURLs||[];
   const slider=document.getElementById('pd-slider');
   if(photos.length>0){
-    slider.innerHTML=`<img src="${photos[pdSliderIdx]}" alt="物件写真" style="width:100%;height:100%;object-fit:cover;display:block">
+    slider.innerHTML=`<img src="${escapeHtml(photos[pdSliderIdx])}" alt="物件写真" style="width:100%;height:100%;object-fit:cover;display:block">
       ${photos.length>1?`<button class="pd-slide-btn prev" onclick="pdSlide(-1)">&#8249;</button>
         <button class="pd-slide-btn next" onclick="pdSlide(1)">&#8250;</button>
         <div class="pd-dots">${photos.map((_,i)=>`<button class="pd-dot${i===pdSliderIdx?' on':''}" onclick="pdGoTo(${i})"></button>`).join('')}</div>
@@ -3110,25 +3135,25 @@ function renderPropDetail(prop){
   document.getElementById('pd-name').textContent=prop.name||'−';
   document.getElementById('pd-price').textContent='¥'+(Number(prop.price)||0).toLocaleString();
   document.getElementById('pd-tags').innerHTML=[
-    prop.type?`<span class="tag tb">${prop.type}</span>`:'',
-    prop.madori?`<span class="tag tg">${prop.madori}</span>`:'',
-    prop.structure?`<span class="tag tgr">${prop.structure}</span>`:'',
-    prop.age!=null?`<span class="tag tgr">築${prop.age}年</span>`:'',
+    prop.type?`<span class="tag tb">${escapeHtml(prop.type)}</span>`:'',
+    prop.madori?`<span class="tag tg">${escapeHtml(prop.madori)}</span>`:'',
+    prop.structure?`<span class="tag tgr">${escapeHtml(prop.structure)}</span>`:'',
+    prop.age!=null?`<span class="tag tgr">築${escapeHtml(prop.age)}年</span>`:'',
   ].filter(Boolean).join('');
   document.getElementById('pd-info-grid').innerHTML=[
     ['面積',(prop.size||'−')+'㎡'],['間取り',prop.madori||'−'],
     ['最寄駅',(prop.station||'−')+'駅'],['徒歩',(prop.walkMin!=null?prop.walkMin:'−')+'分'],
     ['所在地',prop.area||'−'],['物件種別',prop.type||'−'],
     ['構造',prop.structure||'−'],['築年数',prop.age!=null?prop.age+'年':'−'],
-  ].map(([l,v])=>`<div class="pd-info-item"><div class="pd-info-label">${l}</div><div class="pd-info-value">${v}</div></div>`).join('');
+  ].map(([l,v])=>`<div class="pd-info-item"><div class="pd-info-label">${escapeHtml(l)}</div><div class="pd-info-value">${escapeHtml(v)}</div></div>`).join('');
   document.getElementById('pd-costs').innerHTML=[
     ['家賃','¥'+(Number(prop.price)||0).toLocaleString()],
     ['管理費',prop.mgmt?'¥'+(Number(prop.mgmt)||0).toLocaleString():'なし'],
     ['敷金',prop.deposit!=null?prop.deposit+'ヶ月':'−'],
     ['礼金',prop.key!=null?prop.key+'ヶ月':'−'],
-  ].map(([l,v])=>`<div class="pd-cost-row"><span class="pd-cost-label">${l}</span><span class="pd-cost-value">${v}</span></div>`).join('');
+  ].map(([l,v])=>`<div class="pd-cost-row"><span class="pd-cost-label">${escapeHtml(l)}</span><span class="pd-cost-value">${escapeHtml(v)}</span></div>`).join('');
   const features=[...(prop.features||[]),...(prop.tags||[])];
-  document.getElementById('pd-features').innerHTML=features.length?features.map(f=>`<span class="pd-feature">${f}</span>`).join(''):'<span style="color:#94a3b8;font-size:12px">なし</span>';
+  document.getElementById('pd-features').innerHTML=features.length?features.map(f=>`<span class="pd-feature">${escapeHtml(f)}</span>`).join(''):'<span style="color:#94a3b8;font-size:12px">なし</span>';
   document.getElementById('pd-desc').textContent=prop.description||'詳細情報はお問い合わせください。';
 
   // アクセス（複数駅）
@@ -3137,7 +3162,7 @@ function renderPropDetail(prop){
   if(prop.access&&prop.access.trim()){
     accessTitle.style.display='block';
     accessEl.innerHTML=prop.access.trim().split('\n').filter(l=>l.trim()).map(line=>
-      `<div><i class="ti ti-train" style="color:var(--blue);font-size:13px"></i> ${line.trim()}</div>`
+      `<div><i class="ti ti-train" style="color:var(--blue);font-size:13px"></i> ${escapeHtml(line.trim())}</div>`
     ).join('');
   } else {
     accessTitle.style.display='none';accessEl.innerHTML='';
@@ -3155,7 +3180,7 @@ function renderPropDetail(prop){
   if(detailRows.length){
     detailsSection.style.display='block';
     document.getElementById('pd-details').innerHTML=detailRows.map(([l,v])=>
-      `<div class="pd-cost-row"><span class="pd-cost-label">${l}</span><span class="pd-cost-value" style="text-align:right;max-width:60%">${v}</span></div>`
+      `<div class="pd-cost-row"><span class="pd-cost-label">${escapeHtml(l)}</span><span class="pd-cost-value" style="text-align:right;max-width:60%">${escapeHtml(v)}</span></div>`
     ).join('');
   } else {
     detailsSection.style.display='none';
@@ -3170,8 +3195,8 @@ function renderPropDetail(prop){
     surrSection.style.display='none';
   }
   document.getElementById('pd-address').innerHTML=`<div style="font-size:13px;color:#64748b;line-height:1.8">
-    ${prop.address?`<i class="ti ti-map-pin" style="color:var(--blue)"></i> ${prop.address}<br>`:''}
-    <span style="font-size:11px;color:#94a3b8">${prop.area||''} ${prop.station?'・'+prop.station+'駅 徒歩'+(prop.walkMin||'?')+'分':''}</span>
+    ${prop.address?`<i class="ti ti-map-pin" style="color:var(--blue)"></i> ${escapeHtml(prop.address)}<br>`:''}
+    <span style="font-size:11px;color:#94a3b8">${escapeHtml(prop.area||'')} ${escapeHtml(prop.station?'・'+prop.station+'駅 徒歩'+(prop.walkMin||'?')+'分':'')}</span>
   </div>`;
   const vrBtn=document.getElementById('pd-vr-btn');
   if(vrBtn) vrBtn.style.display=(prop.floorplanData||prop.splatURL)?'flex':'none';
@@ -3493,7 +3518,7 @@ function renderGroupManagement(){
           <div style="font-size:11px;color:#64748b;margin-bottom:6px">招待コード（他の管理者に伝えてください）</div>
           <div style="display:flex;align-items:center;gap:10px">
             <span style="font-size:22px;font-weight:800;letter-spacing:.2em;color:var(--blue);font-family:monospace">${myGroup}</span>
-            <button class="btn btn-sm" style="font-size:11px" onclick="navigator.clipboard.writeText('${myGroup}').then(()=>showToast('コピーしました','success'))"><i class="ti ti-copy"></i> コピー</button>
+            <button class="btn btn-sm" style="font-size:11px" onclick="navigator.clipboard.writeText(${jsArg(myGroup)}).then(()=>showToast('コピーしました','success'))"><i class="ti ti-copy"></i> コピー</button>
           </div>
         </div>
         <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px">メンバー（${members.length}人）</div>
@@ -3501,13 +3526,13 @@ function renderGroupManagement(){
           ${members.map(m=>`
             <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px">
               <div>
-                <span style="font-size:13px;font-weight:600;color:var(--navy)">${m.name}</span>
+                <span style="font-size:13px;font-weight:600;color:var(--navy)">${escapeHtml(m.name)}</span>
                 ${m.email===currentUser.email?'<span style="font-size:10px;color:#94a3b8">（あなた）</span>':''}
                 ${m.groupOwner?'<span class="tag tb" style="font-size:9px;margin-left:4px">オーナー</span>':''}
               </div>
               <div style="display:flex;align-items:center;gap:8px">
-                <span style="font-size:11px;color:#94a3b8">${m.email}</span>
-                ${isOwner&&m.email!==currentUser.email?`<button class="btn btn-sm" style="font-size:10px;padding:2px 8px;color:var(--red)" onclick="removeGroupMember('${m.email}')" title="このメンバーを外す"><i class="ti ti-user-minus"></i></button>`:''}
+                <span style="font-size:11px;color:#94a3b8">${escapeHtml(m.email)}</span>
+                ${isOwner&&m.email!==currentUser.email?`<button class="btn btn-sm" style="font-size:10px;padding:2px 8px;color:var(--red)" onclick="removeGroupMember(${jsArg(m.email)})" title="このメンバーを外す"><i class="ti ti-user-minus"></i></button>`:''}
               </div>
             </div>`).join('')}
         </div>
