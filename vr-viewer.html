@@ -265,7 +265,7 @@
 <div id="fade"></div>
 <div id="vtoast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.29.0/babylon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.29.0/babylon.js" integrity="sha384-kUrelWPagUa+q3Cf9BG6c+iWGbUANcQElV2udMjUUdwA58p95bM2NbzT952PMu6Y" crossorigin="anonymous"></script>
 <script>
 "use strict";
 
@@ -1549,10 +1549,12 @@ let splatRoot = null, splatMesh = null, splatTf = null, viewMode = "plan";
 // このときの splatRoot は全部をまとめる入れ物で、multiShown が今見せている実写
 let multiSplats = null, multiShown = null;
 const LOADERS_URL = "https://cdn.jsdelivr.net/npm/babylonjs-loaders@9.29.0/babylonjs.loaders.min.js";
+const LOADERS_SRI = "sha384-8KlRk+t9jILVqEVcCMsFuBt7966dNcCPDGalNTCDgmgDIW+WWg4WMajGTEuD5ugo";   // 中身がすり替わっていたら読み込まない（版を上げたらここも変える）
 function loadScriptOnce(src) {
   return new Promise(function (resolve, reject) {
     if (BABYLON.SceneLoader && BABYLON.SceneLoader.IsPluginForExtensionAvailable && BABYLON.SceneLoader.IsPluginForExtensionAvailable(".spz")) return resolve();
     const s = document.createElement("script");
+    if (src === LOADERS_URL) { s.integrity = LOADERS_SRI; s.crossOrigin = "anonymous"; }
     s.src = src; s.onload = function () { resolve(); }; s.onerror = function () { reject(new Error("読み込み用の部品を取得できませんでした")); };
     document.head.appendChild(s);
   });
@@ -3160,7 +3162,7 @@ let inXR = false, xrMenu = null, xrMeasure = false, xrPlace = false, xrFurnIdx =
 function loadGui() {
   return new Promise(function (res, rej) {
     if (BABYLON.GUI) return res();
-    const s = document.createElement("script"); s.src = GUI_URL;
+    const s = document.createElement("script"); s.integrity = "sha384-F+QqGtn6jNQoXBl+KqharZ7Dn+0OvaKhih7rg9puzPinLRbaPqoFxFXG0LNxxvu/"; s.crossOrigin = "anonymous"; s.src = GUI_URL;
     s.onload = function () { res(); }; s.onerror = function () { rej(new Error("GUI")); };
     document.head.appendChild(s);
   });
