@@ -1472,7 +1472,7 @@ function switchGateAuthToVerify(email){
   const tr=document.getElementById('gatab-reg');if(tr) tr.classList.remove('on');
   form.innerHTML=`
     <div style="font-size:12px;color:rgba(255,255,255,.6);margin-bottom:16px;line-height:1.7">
-      <strong style="color:#93c5fd">${email}</strong> に6桁の確認コードを送信しました。メールをご確認のうえ、コードを入力してください。
+      <strong style="color:#93c5fd">${escapeHtml(email)}</strong> に6桁の確認コードを送信しました。メールをご確認のうえ、コードを入力してください。
     </div>
     <div class="lfield"><label>確認コード（6桁）</label>
       <input class="linput" id="rst-code" type="text" inputmode="numeric" maxlength="6"
@@ -2535,7 +2535,7 @@ async function fetchAndRenderProps(){
     grid.innerHTML=`<div style="grid-column:1/-1;padding:32px 0;text-align:center">
       <i class="ti ti-cloud-off" style="font-size:32px;display:block;margin-bottom:12px;color:var(--amber);opacity:.7"></i>
       <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px">サーバーにつながりませんでした</div>
-      <div style="font-size:12px;color:#64748b;max-width:400px;margin:0 auto;line-height:1.7">${e.message}</div>
+      <div style="font-size:12px;color:#64748b;max-width:400px;margin:0 auto;line-height:1.7">${escapeHtml(e.message)}</div>
       <div style="margin-top:16px"><button class="btn btn-sm" onclick="fetchAndRenderProps()"><i class="ti ti-refresh"></i> 再試行</button></div>
     </div>`;
     renderAdminPropTable();return;
@@ -2851,7 +2851,7 @@ function renderCards(){
       <div class="prop-body">
         <div class="prop-price">¥${Number(p.price).toLocaleString()}<span class="prop-price-sub">/月</span></div>
         <div class="prop-name">${escapeHtml(p.name)}</div>
-        <div class="prop-loc"><i class="ti ti-map-pin"></i>${p.station||p.area||''}${p.walkMin?' 徒歩'+p.walkMin+'分':''}</div>
+        <div class="prop-loc"><i class="ti ti-map-pin"></i>${escapeHtml(p.station||p.area||'')}${p.walkMin?' 徒歩'+p.walkMin+'分':''}</div>
         <div class="prop-tags">
           <span class="tag tg">${escapeHtml(p.madori||'')}</span>
           ${features.slice(0,2).map(t=>`<span class="tag tgr">${escapeHtml(t)}</span>`).join('')}
@@ -3510,14 +3510,14 @@ function renderGroupManagement(){
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
           <div>
             <div style="font-size:11px;color:#94a3b8">所属グループ</div>
-            <div style="font-size:16px;font-weight:800;color:var(--navy)">${currentUser.groupName||'マイグループ'}</div>
+            <div style="font-size:16px;font-weight:800;color:var(--navy)">${escapeHtml(currentUser.groupName||'マイグループ')}</div>
           </div>
           ${isOwner?`<span class="tag tb" style="font-size:10px">オーナー</span>`:''}
         </div>
         <div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:14px">
           <div style="font-size:11px;color:#64748b;margin-bottom:6px">招待コード（他の管理者に伝えてください）</div>
           <div style="display:flex;align-items:center;gap:10px">
-            <span style="font-size:22px;font-weight:800;letter-spacing:.2em;color:var(--blue);font-family:monospace">${myGroup}</span>
+            <span style="font-size:22px;font-weight:800;letter-spacing:.2em;color:var(--blue);font-family:monospace">${escapeHtml(myGroup)}</span>
             <button class="btn btn-sm" style="font-size:11px" onclick="navigator.clipboard.writeText(${jsArg(myGroup)}).then(()=>showToast('コピーしました','success'))"><i class="ti ti-copy"></i> コピー</button>
           </div>
         </div>

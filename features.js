@@ -1311,7 +1311,7 @@ window.fxOpenCsv = function () {
     });
     const ok = items.filter(p => !p._err).length;
     $('fx-csv-prev').innerHTML = `<div class="fx-cmp-wrap" style="max-height:320px;margin-top:10px"><table class="fx-cmp"><tr><th>#</th><th>物件名</th><th>家賃</th><th>間取り</th><th>面積</th><th>最寄駅</th><th>状態</th><th>確認</th></tr>
-      ${items.map((p, i) => `<tr><th>${i + 1}</th><td>${esc(p.name)}</td><td>${yen(p.price)}</td><td>${esc(p.madori)}</td><td>${p.size}㎡</td><td>${esc(p.station)}</td><td>${(PSTATUS[p.status] || ['?'])[0]}</td><td style="color:${p._err ? '#dc2626' : '#16a34a'};font-weight:700">${p._err || 'OK'}</td></tr>`).join('')}</table></div>
+      ${items.map((p, i) => `<tr><th>${i + 1}</th><td>${esc(p.name)}</td><td>${yen(p.price)}</td><td>${esc(p.madori)}</td><td>${esc(p.size)}㎡</td><td>${esc(p.station)}</td><td>${(PSTATUS[p.status] || ['?'])[0]}</td><td style="color:${p._err ? '#dc2626' : '#16a34a'};font-weight:700">${esc(p._err || 'OK')}</td></tr>`).join('')}</table></div>
       <button class="btn btn-p fx-wide" id="fx-csv-go" ${ok ? '' : 'disabled'}><i class="ti ti-upload"></i> ${ok}件を登録する</button><div class="fx-mini" id="fx-csv-msg">住所があれば、登録後に地図の位置を自動で調べます。</div>`;
     $('fx-csv-go').onclick = async () => {
       const btn = $('fx-csv-go'); btn.disabled = true;

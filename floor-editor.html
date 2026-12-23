@@ -2862,11 +2862,12 @@ function estimateWallThickness(mask, w, h) {
    無料のOCR（tesseract.js）を、使うときだけ読み込む（はじめは数MB読み込むので数秒かかる）。
    読めないとき（オフラインなど）は、部屋の形と大きさだけで名前を決める */
 const OCR_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const OCR_SRI = 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';   // 中身がすり替わっていたら読み込まない
 let ocrWorkerP = null;
 function loadScriptOnce(src) {
   return new Promise((res, rej) => {
     if (window.Tesseract) return res();
-    const sc = document.createElement('script'); sc.src = src; sc.onload = () => res(); sc.onerror = () => rej(new Error('OCRを読み込めませんでした'));
+    const sc = document.createElement('script'); if (src === OCR_JS) { sc.integrity = OCR_SRI; sc.crossOrigin = 'anonymous'; } sc.src = src; sc.onload = () => res(); sc.onerror = () => rej(new Error('OCRを読み込めませんでした'));
     document.head.appendChild(sc);
   });
 }
